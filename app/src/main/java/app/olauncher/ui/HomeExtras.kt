@@ -52,7 +52,7 @@ internal object ExtrasStore {
     } catch (_: Exception) { null }
     fun weatherAt(c: Context) = prefs(c).getLong("weather_at",0)
     fun saveWeather(c: Context, city: WeatherCity, json: JSONObject) {
-        if (city(c) == city) prefs(c).edit().putString("weather",json.toString())
+        if (ExtrasStore.city(c) == city) prefs(c).edit().putString("weather",json.toString())
             .putLong("weather_at",System.currentTimeMillis()).apply()
     }
 }
@@ -230,7 +230,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
                     val current=events.getOrNull(index)
                     val newlyOngoing=next.firstOrNull{it.ongoing(now)&&events.none{old->old.id==it.id&&old.begin==it.begin&&old.ongoing(now-30_000L)}}
                     events=next
-                    val retained=events.indexOfFirst{it.id==current?.id&&it.begin==current.begin}
+                    val retained=events.indexOfFirst{current != null && it.id==current.id && it.begin==current.begin}
                     index=when {
                         newlyOngoing!=null -> events.indexOf(newlyOngoing)
                         retained>=0 && now-lastChange>=30_000L && events.isNotEmpty() -> (retained+1)%events.size
@@ -278,7 +278,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         val center=prefs.homeAlignment==Gravity.CENTER || prefs.homeAlignment==Gravity.CENTER_HORIZONTAL
         val weatherTop=if(center)maxOf(dateBottom,screenBottom)+dp(4)else screenBottom+dp(4)
         val weatherGravity=if(prefs.homeAlignment==Gravity.END)Gravity.START else Gravity.END
-        b.tlWeather.maxWidth=if(center)b.root.width-dp(48)else (b.root.width-dp(48))/2
+        b.tlWeather.maxWidth=if(center)(b.root.width-dp(48)).coerceAtLeast(0)else ((b.root.width-dp(48))/2).coerceAtLeast(0)
         place(b.tlWeather,weatherTop,weatherGravity,dp(24))
         val weatherBottom=if(b.tlWeather.visibility==View.VISIBLE)weatherTop+b.tlWeather.measuredHeight else 0
         val headerBottom=maxOf(dateBottom,screenBottom,weatherBottom)
