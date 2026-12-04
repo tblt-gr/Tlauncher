@@ -91,6 +91,10 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private val openCalendarFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { extrasSettings?.importCalendar(it) }
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val context = requireContext()
         val overlay = if (context.isEinkDisplay() || context.isSystemAnimationsDisabled()) {
@@ -117,9 +121,12 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         checkAdminPermission()
 
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
-        extrasSettings = TlauncherSettings(this, binding) {
-            requestCalendarPermission.launch(Manifest.permission.READ_CALENDAR)
-        }
+        extrasSettings = TlauncherSettings(
+            this,
+            binding,
+            requestCalendarPermission = { requestCalendarPermission.launch(Manifest.permission.READ_CALENDAR) },
+            openCalendarFile = { openCalendarFile.launch(arrayOf("*/*")) },
+        )
         populateKeyboardText()
         populateScreenTimeOnOff()
         populateLockSettings()

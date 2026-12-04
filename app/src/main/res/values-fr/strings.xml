@@ -164,6 +164,11 @@
     <string name="tl_calendar_access_needed">Autorisation Calendrier requise</string>
     <string name="tl_calendar_unavailable">Calendrier indisponible</string>
     <string name="tl_no_visible_calendars">Aucun agenda visible dans Android</string>
+    <string name="tl_calendar_source">Source du calendrier</string>
+    <string name="tl_android_calendars">Agendas Android visibles</string>
+    <string name="tl_calendar_file">Fichier iCalendar</string>
+    <string name="tl_pick_calendar_file">Choisir un fichier .ics…</string>
+    <string name="tl_calendar_file_error">Impossible de lire le fichier .ics</string>
     <string name="tl_hidden_apps_empty">Aucune</string>
     <string name="tl_open_app_settings">Paramètres de l’application</string>
     <string name="tl_privacy_notice">Tlauncher ne contient ni publicité, ni traceur, ni outil d’analyse. Aucun compte n’est requis. Les réglages, les événements du calendrier et le temps d’écran restent sur cet appareil.\n\nLa météo, si tu l’utilises, transmet ta recherche de ville ou les coordonnées de la ville choisie à Open-Meteo. Le fond d’écran quotidien se connecte à GitHub et à l’hébergeur de l’image, si tu l’actives. Les liens et les recherches web s’ouvrent dans le navigateur à ta demande.</string>

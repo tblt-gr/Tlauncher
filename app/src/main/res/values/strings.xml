@@ -193,6 +193,11 @@
     <string name="tl_calendar_access_needed">Calendar access required</string>
     <string name="tl_calendar_unavailable">Calendar unavailable</string>
     <string name="tl_no_visible_calendars">No visible calendar in Android</string>
+    <string name="tl_calendar_source">Calendar source</string>
+    <string name="tl_android_calendars">Visible Android calendars</string>
+    <string name="tl_calendar_file">iCalendar file</string>
+    <string name="tl_pick_calendar_file">Choose an .ics file…</string>
+    <string name="tl_calendar_file_error">Could not read the .ics file</string>
     <string name="tl_hidden_apps_empty">None</string>
     <string name="tl_open_app_settings">App settings</string>
     <string name="tl_temperature">%1$d °C</string>

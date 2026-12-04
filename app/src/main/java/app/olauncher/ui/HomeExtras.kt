@@ -1,7 +1,9 @@
 package app.olauncher.ui
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
@@ -41,6 +43,24 @@ internal object ExtrasStore {
     fun setMinMax(c: Context, value: Boolean) { prefs(c).edit().putBoolean("minmax",value).apply() }
     fun calendar(c: Context) = prefs(c).getBoolean("calendar", false)
     fun setCalendar(c: Context, value: Boolean) { prefs(c).edit().putBoolean("calendar",value).apply() }
+    fun selectedCalendar(c: Context) = prefs(c).getLong("calendar_id", -1L).takeIf { it >= 0L }
+    fun calendarFile(c: Context): Uri? = prefs(c).getString("calendar_file", null)?.let(Uri::parse)
+    fun calendarFileName(c: Context): String? = prefs(c).getString("calendar_file_name", null)
+
+    fun selectCalendar(c: Context, id: Long? = null, file: Uri? = null, name: String? = null) {
+        val previous = calendarFile(c)
+        val editor = prefs(c).edit()
+            .putString("calendar_file", file?.toString())
+            .putString("calendar_file_name", name)
+            .putBoolean("calendar", file != null || CalendarRepository.permitted(c))
+        if (id == null) editor.remove("calendar_id") else editor.putLong("calendar_id", id)
+        editor.apply()
+        if (previous != null && previous != file) {
+            runCatching { c.contentResolver.releasePersistableUriPermission(previous, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        }
+    }
+
+    fun canReadCalendar(c: Context) = calendarFile(c) != null || CalendarRepository.permitted(c)
     fun weather(c: Context): JSONObject? = try {
         JSONObject(prefs(c).getString("weather","") ?: "")
     } catch (_: Exception) { null }
@@ -113,6 +133,8 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     private var lastAttempt=0L
     private var events=emptyList<DayEvent>()
     private var calendarFailed = false
+    // Accessed by the refresh executor. Re-read the selected file on resume or after midnight.
+    private var fileCache: FileEvents? = null
     private var index=0
     private var x=0f
     private var y=0f
@@ -179,10 +201,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         if(due)lastAttempt=now
         executor.execute {
             val calendarResult = runCatching {
-                if (ExtrasStore.calendar(appContext) && CalendarRepository.permitted(appContext))
-                    CalendarRepository.today(appContext, now)
-                else
-                    emptyList()
+                calendarEvents(now, token)
             }
             handler.post {
                 if(active && token==generation) {
@@ -206,6 +225,24 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
             handler.post { if(active&&token==generation){busy=false;showWeather()} }
         }
     }
+
+    private data class FileEvents(val uri: Uri, val generation: Int, val day: CalendarDay, val events: List<DayEvent>)
+
+    private fun calendarEvents(now: Long, token: Int): List<DayEvent> {
+        if (!ExtrasStore.calendar(appContext)) return emptyList()
+        val file = ExtrasStore.calendarFile(appContext)
+        if (file == null) {
+            return if (CalendarRepository.permitted(appContext))
+                CalendarRepository.today(appContext, now, ExtrasStore.selectedCalendar(appContext))
+            else emptyList()
+        }
+        val day = CalendarDay.containing(now)
+        fileCache?.takeIf { it.uri == file && it.generation == token && it.day == day }?.let { return it.events }
+        val input = appContext.contentResolver.openInputStream(file) ?: error("iCalendar file unavailable")
+        val events = input.use { IcsCalendar.today(it, now, appContext.getString(R.string.tl_untitled)) }
+        fileCache = FileEvents(file, token, day, events)
+        return events
+    }
     private fun showWeather() {
         val data = if (ExtrasStore.city(context) != null) ExtrasStore.weather(context) else null
         val display = data?.let { runCatching { WeatherRepository.display(context, it) }.getOrNull() }
@@ -225,11 +262,11 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     }
     private fun renderEvent() {
         val enabled = ExtrasStore.calendar(context)
-        val permitted = enabled && CalendarRepository.permitted(context)
+        val permitted = enabled && ExtrasStore.canReadCalendar(context)
         val event = if (permitted) events.getOrNull(index) else null
         b.tlCalendar.apply {
-            isClickable = event != null
-            isFocusable = event != null
+            isClickable = event?.canOpen == true
+            isFocusable = event?.canOpen == true
             text = when {
                 !enabled -> null
                 !permitted -> context.getString(R.string.tl_calendar_access_needed)

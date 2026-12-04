@@ -1,5 +1,8 @@
 package app.olauncher.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -20,18 +23,21 @@ internal class TlauncherSettings(
     private val fragment: SettingsFragment,
     private val binding: FragmentSettingsBinding,
     private val requestCalendarPermission: () -> Unit,
+    private val openCalendarFile: () -> Unit,
 ) {
     private val context = binding.root.context
     private var citySearch: AlertDialog? = null
     private var cityPicker: AlertDialog? = null
     private var calendarCheck: Job? = null
+    private var calendarSources: AlertDialog? = null
 
     init {
         binding.weatherCityRow.setOnClickListener { showCitySearch() }
         binding.weatherMinMax.setOnCheckedChangeListener { _, checked -> ExtrasStore.setMinMax(context, checked) }
+        binding.calendarSourceRow.setOnClickListener { showCalendarSources() }
         binding.calendarEnabled.setOnClickListener {
             val checked = binding.calendarEnabled.isChecked
-            if (checked && !CalendarRepository.permitted(context)) {
+            if (checked && !ExtrasStore.canReadCalendar(context)) {
                 render()
                 requestCalendarPermission()
             } else {
@@ -46,21 +52,81 @@ internal class TlauncherSettings(
         val city = ExtrasStore.city(context)
         binding.weatherCity.text = city?.label ?: context.getString(R.string.tl_off)
         binding.weatherMinMax.isChecked = ExtrasStore.minMax(context)
-        val hasCalendarPermission = CalendarRepository.permitted(context)
+        val hasCalendarPermission = ExtrasStore.canReadCalendar(context)
         val calendarEnabled = ExtrasStore.calendar(context) && hasCalendarPermission
         binding.calendarEnabled.isChecked = calendarEnabled
         calendarCheck?.cancel()
         binding.calendarHint.setText(R.string.tl_calendar_access_needed)
         binding.calendarHint.isVisible = !hasCalendarPermission
-        if (calendarEnabled) {
+        val file = ExtrasStore.calendarFile(context)
+        binding.calendarSource.text = if (file == null) context.getString(R.string.tl_android_calendars)
+        else ExtrasStore.calendarFileName(context) ?: context.getString(R.string.tl_calendar_file)
+        val selected = ExtrasStore.selectedCalendar(context)
+        if (file == null && (calendarEnabled || selected != null)) {
             calendarCheck = fragment.viewLifecycleOwner.lifecycleScope.launch {
-                val empty = withContext(Dispatchers.IO) {
-                    runCatching { CalendarRepository.hasVisibleCalendars(context) }.getOrNull() == false
-                }
-                if (empty) {
+                val calendars = androidCalendars()
+                val chosen = calendars.firstOrNull { it.id == selected }
+                if (chosen != null) binding.calendarSource.text = chosen.name
+                if (calendarEnabled && selected == null && calendars.none { it.visible }) {
                     binding.calendarHint.setText(R.string.tl_no_visible_calendars)
                     binding.calendarHint.isVisible = true
+                } else if (calendarEnabled && selected != null && chosen == null) {
+                    binding.calendarHint.setText(R.string.tl_calendar_unavailable)
+                    binding.calendarHint.isVisible = true
                 }
+            }
+        }
+    }
+
+    private suspend fun androidCalendars(): List<AndroidCalendar> = withContext(Dispatchers.IO) {
+        runCatching { CalendarRepository.calendars(context) }.getOrDefault(emptyList())
+    }
+
+    private fun showCalendarSources() {
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            val calendars = androidCalendars()
+            val choices = listOf(context.getString(R.string.tl_android_calendars)) +
+                calendars.map { it.name } + context.getString(R.string.tl_pick_calendar_file)
+            calendarSources?.dismiss()
+            calendarSources = AlertDialog.Builder(context)
+                .setTitle(R.string.tl_calendar_source)
+                .setItems(choices.toTypedArray()) { _, which ->
+                    if (which == choices.lastIndex) {
+                        openCalendarFile()
+                    } else {
+                        ExtrasStore.selectCalendar(context, id = calendars.getOrNull(which - 1)?.id)
+                        render()
+                        if (!CalendarRepository.permitted(context)) requestCalendarPermission()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    fun importCalendar(uri: Uri) {
+        binding.calendarSourceRow.isEnabled = false
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val name = withContext(Dispatchers.IO) {
+                    val resolver = context.contentResolver
+                    val input = resolver.openInputStream(uri) ?: error("iCalendar file unavailable")
+                    input.use { IcsCalendar.today(it, System.currentTimeMillis(), context.getString(R.string.tl_untitled)) }
+                    runCatching {
+                        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                    }.getOrNull()
+                }
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                ExtrasStore.selectCalendar(context, file = uri, name = name)
+                render()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                binding.calendarHint.setText(R.string.tl_calendar_file_error)
+                binding.calendarHint.isVisible = true
+            } finally {
+                binding.calendarSourceRow.isEnabled = true
             }
         }
     }
@@ -131,6 +197,7 @@ internal class TlauncherSettings(
 
     fun close() {
         calendarCheck?.cancel()
+        calendarSources?.dismiss()
         cityPicker?.dismiss()
         citySearch?.dismiss()
     }

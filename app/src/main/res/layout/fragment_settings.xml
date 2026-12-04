@@ -155,6 +155,20 @@
                 android:paddingEnd="2dp"
                 android:text="@string/tl_calendar" />
 
+            <LinearLayout
+                android:id="@+id/calendarSourceRow"
+                style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/tl_calendar_source" />
+
+                <TextView
+                    android:id="@+id/calendarSource"
+                    style="@style/SettingsValue"
+                    android:text="@string/tl_android_calendars" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/calendarHint"
                 style="@style/TextSmallLight"
