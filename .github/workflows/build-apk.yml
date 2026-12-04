@@ -55,4 +55,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="dev-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/Tlauncher.apk --target "$GITHUB_SHA" --prerelease --title "Tlauncher development build ${GITHUB_RUN_NUMBER}" --notes "Test APK from commit $GITHUB_SHA. Not a stable release."
+          if assets=$(gh release view "$tag" --json assets --jq '.assets[].name'); then
+            if ! grep -Fxq 'Tlauncher.apk' <<< "$assets"; then
+              gh release upload "$tag" dist/Tlauncher.apk
+            fi
+          else
+            gh release create "$tag" dist/Tlauncher.apk --target "$GITHUB_SHA" --prerelease --title "Tlauncher development build ${GITHUB_RUN_NUMBER}" --notes "Test APK from commit $GITHUB_SHA. Not a stable release."
+          fi
