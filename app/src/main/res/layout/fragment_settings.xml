@@ -156,7 +156,7 @@
                 android:text="@string/tl_calendar" />
 
             <TextView
-                android:id="@+id/calendarPermissionHint"
+                android:id="@+id/calendarHint"
                 style="@style/TextSmallLight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -224,10 +224,20 @@
                 style="@style/SettingsSectionTitle"
                 android:text="@string/tl_apps" />
 
-            <TextView
-                android:id="@+id/olauncherHiddenApps"
-                style="@style/SettingsLink"
-                android:text="@string/hidden_apps" />
+            <LinearLayout
+                android:id="@+id/hiddenAppsRow"
+                style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/hidden_apps" />
+
+                <TextView
+                    android:id="@+id/hiddenAppsStatus"
+                    style="@style/SettingsValue"
+                    android:text="@string/tl_hidden_apps_empty"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <LinearLayout
                 style="@style/SettingsRow">
@@ -285,8 +295,7 @@
 
             <LinearLayout
                 style="@style/SettingsRow"
-                android:layout_marginTop="20dp"
-                android:gravity="top">
+                android:layout_marginTop="12dp">
 
                 <TextView
                     android:id="@+id/github"
@@ -294,16 +303,10 @@
                     android:text="@string/github" />
 
                 <TextView
-                    android:id="@+id/aboutOlauncher"
+                    android:id="@+id/privacy"
                     style="@style/SettingsFooterLink"
-                    android:text="@string/about_olauncher" />
+                    android:text="@string/privacy" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/privacy"
-                style="@style/SettingsLink"
-                android:gravity="center"
-                android:text="@string/privacy" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

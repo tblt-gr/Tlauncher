@@ -9,6 +9,10 @@ A minimal, ad-free Android launcher based on [Olauncher](https://github.com/tanu
 - Today's events from visible Android calendars, with a 30-second rotation and swipe navigation.
 - Compact settings with dedicated weather and calendar controls.
 
+### Fossify Calendar
+
+Tlauncher reads visible calendars from Android's Calendar Provider. Fossify's built-in local calendar stores its events inside Fossify. To share an event with Tlauncher, enable CalDAV sync in Fossify and select a calendar shared through Android when creating or editing the event. An offline calendar exposed through Android's Calendar Provider works too.
+
 ## Privacy
 
 Tlauncher has no ads, trackers, analytics, or account and disables Android cloud backup of its settings. Calendar access is read-only, and launcher settings, calendar events, and screen time stay on the device.

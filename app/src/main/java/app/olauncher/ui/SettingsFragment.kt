@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
@@ -22,6 +23,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import app.olauncher.BuildConfig
@@ -40,6 +42,7 @@ import app.olauncher.helper.isAccessServiceEnabled
 import app.olauncher.helper.isDarkThemeOn
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isOlauncherDefault
+import app.olauncher.helper.isSystemAnimationsDisabled
 import app.olauncher.helper.isTablet
 import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openUrl
@@ -75,7 +78,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         ExtrasStore.setCalendar(context, granted)
         extrasSettings?.render()
         if (!granted && _binding != null) {
-            AlertDialog.Builder(context)
+            AlertDialog.Builder(binding.root.context)
                 .setTitle(R.string.tl_calendar)
                 .setMessage(R.string.tl_calendar_permission)
                 .setPositiveButton(R.string.tl_open_app_settings) { _, _ ->
@@ -89,7 +92,14 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentSettingsBinding.inflate(inflater, container, false)
+        val context = requireContext()
+        val overlay = if (context.isEinkDisplay() || context.isSystemAnimationsDisabled()) {
+            R.style.SettingsOverlay_NoAnimation
+        } else {
+            R.style.SettingsOverlay
+        }
+        val themedInflater = inflater.cloneInContext(ContextThemeWrapper(context, overlay))
+        _binding = FragmentSettingsBinding.inflate(themedInflater, container, false)
         return binding.root
     }
 
@@ -131,12 +141,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     override fun onResume() {
         super.onResume()
         extrasSettings?.render()
+        val hasHiddenApps = prefs.hiddenApps.isNotEmpty()
+        binding.hiddenAppsStatus.isVisible = !hasHiddenApps
+        binding.hiddenAppsRow.isClickable = hasHiddenApps
     }
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.olauncherHiddenApps -> showHiddenApps()
-            R.id.screenTimeOnOff -> viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING)
+            R.id.hiddenAppsRow -> showHiddenApps()
+            R.id.screenTimeOnOff -> showScreenTimeDialog()
             R.id.appInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
             R.id.setLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.toggleLock -> toggleLockMode()
@@ -156,9 +169,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
 
-            R.id.aboutOlauncher -> requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
             R.id.github -> requireContext().openUrl(Constants.URL_TLAUNCHER_GITHUB)
-            R.id.privacy -> AlertDialog.Builder(requireContext())
+            R.id.privacy -> AlertDialog.Builder(binding.root.context)
                 .setTitle(R.string.privacy)
                 .setMessage(R.string.tl_privacy_notice)
                 .setPositiveButton(android.R.string.ok, null)
@@ -190,10 +202,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun initClickListeners() {
-        binding.olauncherHiddenApps.setOnClickListener(this)
+        binding.hiddenAppsRow.setOnClickListener(this)
         binding.appInfo.setOnClickListener(this)
         binding.setLauncher.setOnClickListener(this)
-        binding.aboutOlauncher.setOnClickListener(this)
         binding.dailyWallpaperUrl.setOnClickListener(this)
         binding.github.setOnClickListener(this)
         binding.privacy.setOnClickListener(this)
@@ -286,10 +297,19 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         newDialog.showRespectingStatusBar()
     }
 
+    private fun showScreenTimeDialog() {
+        showDialog(binding.root.context.createDialog(
+            title = R.string.screen_time,
+            action = R.string.permission,
+            message = R.string.app_usage_message,
+            onAction = { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+        ))
+    }
+
     private fun showTextSizeDialog() {
         var stepper: DialogTextSizeBinding? = null
-        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay) { container ->
-            DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
+        val dialog = binding.root.context.createDialog(R.string.text_size, R.string.okay) { container ->
+            DialogTextSizeBinding.inflate(LayoutInflater.from(container.context), container, false).also { stepper = it }.root
         }
         stepper?.apply {
             textSizeCurrent.text = formatScale(pendingOrCurrentTextSizeScale())
@@ -304,14 +324,14 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     // accessibility settings. Not now, the close icon, back or tapping outside never count as consent.
     private fun showAccessibilityDialog() {
         showDialog(
-            requireContext().createDialog(
+            binding.root.context.createDialog(
                 title = R.string.accessibility_permission,
                 action = R.string.accept,
                 message = R.string.accessibility_disclosure,
                 neutral = R.string.not_now,
                 onAction = { openAccessibilityService() },
             ) { container ->
-                DialogNotWorkingBinding.inflate(layoutInflater, container, false).root.apply {
+                DialogNotWorkingBinding.inflate(LayoutInflater.from(container.context), container, false).root.apply {
                     setOnClickListener { requireContext().openUrl(Constants.URL_DOUBLE_TAP) }
                 }
             }
@@ -372,10 +392,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun showHiddenApps() {
-        if (prefs.hiddenApps.isEmpty()) {
-            requireContext().showToast(getString(R.string.no_hidden_apps))
-            return
-        }
+        if (prefs.hiddenApps.isEmpty()) return
         viewModel.getHiddenApps()
         findNavController().navigate(
             R.id.action_settingsFragment_to_appListFragment,
@@ -529,7 +546,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
         val color = if (dark) android.R.color.black else android.R.color.white
         showDialog(
-            requireContext().createDialog(
+            binding.root.context.createDialog(
                 title = R.string.wallpaper,
                 action = if (dark) R.string.black else R.string.white,
                 message = R.string.theme_wallpaper_message,

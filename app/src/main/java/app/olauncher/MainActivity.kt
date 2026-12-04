@@ -199,18 +199,8 @@ class MainActivity : AppCompatActivity() {
                 showLauncherSelector(Constants.REQUEST_CODE_LAUNCHER_SELECTOR)
         }
         viewModel.showDialog.observe(this) {
-            when (it) {
-                Constants.Dialog.HIDDEN -> {
-                    showMessage(R.string.hidden_apps, R.string.tl_hidden_apps_message, R.string.okay) {
-                    }
-                }
-
-                Constants.Dialog.DIGITAL_WELLBEING -> {
-                    showMessage(R.string.screen_time, R.string.app_usage_message, R.string.permission) {
-                        startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                    }
-                }
-
+            if (it == Constants.Dialog.HIDDEN) {
+                showMessage(R.string.hidden_apps, R.string.tl_hidden_apps_message, R.string.okay) {}
             }
         }
     }

@@ -112,7 +112,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     private var busy=false
     private var lastAttempt=0L
     private var events=emptyList<DayEvent>()
-    private var calendarLoaded = false
     private var calendarFailed = false
     private var index=0
     private var x=0f
@@ -156,7 +155,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     fun start() {
         if(active)return
         active=true;generation++;lastAttempt=0L;events=emptyList();index=0
-        calendarLoaded = false
         calendarFailed = false
         showWeather();renderEvent()
         handler.post(tick)
@@ -188,7 +186,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
             }
             handler.post {
                 if(active && token==generation) {
-                    calendarLoaded = true
                     calendarFailed = calendarResult.isFailure
                     val next = calendarResult.getOrDefault(emptyList())
                     val current=events.getOrNull(index)
@@ -214,7 +211,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         val display = data?.let { runCatching { WeatherRepository.display(context, it) }.getOrNull() }
         b.tlWeather.apply {
             text = display?.text.orEmpty()
-            setCompoundDrawablesRelativeWithIntrinsicBounds(display?.condition?.icon ?: 0, 0, 0, 0)
+            setCompoundDrawablesWithIntrinsicBounds(0, 0, display?.condition?.icon ?: 0, 0)
             contentDescription = display?.let { context.getString(it.condition.description) + ". " + it.text }
             visibility = if (display == null) View.GONE else View.VISIBLE
         }
@@ -231,21 +228,20 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         val permitted = enabled && CalendarRepository.permitted(context)
         val event = if (permitted) events.getOrNull(index) else null
         b.tlCalendar.apply {
-            visibility = if (enabled) View.VISIBLE else View.GONE
             isClickable = event != null
             isFocusable = event != null
             text = when {
                 !enabled -> null
                 !permitted -> context.getString(R.string.tl_calendar_access_needed)
-                !calendarLoaded -> context.getString(R.string.tl_calendar_loading)
                 calendarFailed -> context.getString(R.string.tl_calendar_unavailable)
-                event == null -> context.getString(R.string.tl_no_events)
+                event == null -> null
                 else -> {
                     val time = if (event.allDay) context.getString(R.string.tl_all_day)
                     else DateFormat.getTimeFormat(context).format(Date(event.begin))
                     context.getString(R.string.tl_event_with_time, time, event.title)
                 }
             }
+            visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
         position()
     }

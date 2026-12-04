@@ -9,7 +9,6 @@ object Constants {
 
     object Dialog {
         const val HIDDEN = "HIDDEN"
-        const val DIGITAL_WELLBEING = "DIGITAL_WELLBEING"
     }
 
     object DateTime {
@@ -77,7 +76,6 @@ object Constants {
 
     const val MIN_ANIM_REFRESH_RATE = 30f
 
-    const val URL_ABOUT_OLAUNCHER = "https://github.com/tanujnotes/Olauncher"
     const val URL_DOUBLE_TAP = "https://tanujnotes.notion.site/Double-tap-to-lock-Olauncher-0f7fb103ec1f47d7a90cdfdcd7fb86ef"
     const val URL_TLAUNCHER_GITHUB = "https://github.com/tblt-gr/Tlauncher"
     const val URL_WALLPAPERS = "https://gist.githubusercontent.com/tanujnotes/85e2d0343ace71e76615ac346fbff82b/raw"

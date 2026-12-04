@@ -11,6 +11,7 @@ import app.olauncher.databinding.FragmentSettingsBinding
 import app.olauncher.helper.dpToPx
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -23,6 +24,7 @@ internal class TlauncherSettings(
     private val context = binding.root.context
     private var citySearch: AlertDialog? = null
     private var cityPicker: AlertDialog? = null
+    private var calendarCheck: Job? = null
 
     init {
         binding.weatherCityRow.setOnClickListener { showCitySearch() }
@@ -45,8 +47,22 @@ internal class TlauncherSettings(
         binding.weatherCity.text = city?.label ?: context.getString(R.string.tl_off)
         binding.weatherMinMax.isChecked = ExtrasStore.minMax(context)
         val hasCalendarPermission = CalendarRepository.permitted(context)
-        binding.calendarEnabled.isChecked = ExtrasStore.calendar(context) && hasCalendarPermission
-        binding.calendarPermissionHint.isVisible = !hasCalendarPermission
+        val calendarEnabled = ExtrasStore.calendar(context) && hasCalendarPermission
+        binding.calendarEnabled.isChecked = calendarEnabled
+        calendarCheck?.cancel()
+        binding.calendarHint.setText(R.string.tl_calendar_access_needed)
+        binding.calendarHint.isVisible = !hasCalendarPermission
+        if (calendarEnabled) {
+            calendarCheck = fragment.viewLifecycleOwner.lifecycleScope.launch {
+                val empty = withContext(Dispatchers.IO) {
+                    runCatching { CalendarRepository.hasVisibleCalendars(context) }.getOrNull() == false
+                }
+                if (empty) {
+                    binding.calendarHint.setText(R.string.tl_no_visible_calendars)
+                    binding.calendarHint.isVisible = true
+                }
+            }
+        }
     }
 
     private fun showCitySearch() {
@@ -114,6 +130,7 @@ internal class TlauncherSettings(
     }
 
     fun close() {
+        calendarCheck?.cancel()
         cityPicker?.dismiss()
         citySearch?.dismiss()
     }

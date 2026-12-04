@@ -107,10 +107,10 @@
     <style name="SettingsSectionTitle" parent="TextSmallBold">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:layout_marginBottom">2dp</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
         <item name="android:accessibilityHeading">true</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">20sp</item>
     </style>
 
     <style name="SettingsRow">
@@ -153,6 +153,34 @@
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
         <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="SettingsOverlay">
+        <item name="alertDialogTheme">@style/SettingsAlertDialog</item>
+        <item name="popupMenuStyle">@style/SettingsPopupMenu</item>
+    </style>
+
+    <style name="SettingsOverlay.NoAnimation">
+        <item name="alertDialogTheme">@style/SettingsAlertDialog.NoAnimation</item>
+        <item name="popupMenuStyle">@style/SettingsPopupMenu.NoAnimation</item>
+    </style>
+
+    <style name="SettingsAlertDialog" parent="OlAlertDialog">
+        <item name="android:windowBackground">@drawable/bg_settings_dialog</item>
+    </style>
+
+    <style name="SettingsAlertDialog.NoAnimation">
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+    </style>
+
+    <style name="SettingsPopupMenu" parent="OlPopupMenu">
+        <item name="android:popupBackground">@drawable/bg_settings_popup</item>
+    </style>
+
+    <style name="SettingsPopupMenu.NoAnimation">
+        <item name="android:popupAnimationStyle">@style/NoWindowAnimation</item>
     </style>
 
     <!-- Popup menu anchored to a settings row -->

@@ -38,6 +38,13 @@ internal object CalendarRepository {
         context, Manifest.permission.READ_CALENDAR
     ) == PackageManager.PERMISSION_GRANTED
 
+    fun hasVisibleCalendars(context: Context): Boolean? {
+        val calendars = CalendarContract.Calendars.CONTENT_URI
+        return context.contentResolver.query(
+            calendars, arrayOf(CalendarContract.Calendars._ID), "${CalendarContract.Calendars.VISIBLE} = ?", arrayOf("1"), null
+        )?.use { it.moveToFirst() }
+    }
+
     fun today(context: Context, now: Long): List<DayEvent> {
         val local = Calendar.getInstance().apply {
             timeInMillis = now
