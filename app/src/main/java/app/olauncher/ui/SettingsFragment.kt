@@ -78,7 +78,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         checkAdminPermission()
 
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
-        populateProMessage()
+        binding.moreFeatures.visibility = View.GONE
+        TlauncherSettings.install(this, binding.scrollLayout)
         populateKeyboardText()
         populateScreenTimeOnOff()
         populateLockSettings()

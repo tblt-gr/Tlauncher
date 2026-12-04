@@ -54,6 +54,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private lateinit var viewModel: MainViewModel
     private lateinit var deviceManager: DevicePolicyManager
 
+    private var homeExtras: HomeExtras? = null
+
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
@@ -75,6 +77,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         setHomeAlignment(prefs.homeAlignment)
         initSwipeTouchListener()
         initClickListeners()
+        homeExtras = HomeExtras(binding, prefs)
     }
 
     override fun onResume() {
@@ -83,6 +86,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
         else hideStatusBar()
+        homeExtras?.start()
     }
 
     override fun onClick(view: View) {
@@ -746,7 +750,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         }
     }
 
+    override fun onPause() {
+        homeExtras?.stop()
+        super.onPause()
+    }
+
     override fun onDestroyView() {
+        homeExtras?.close()
+        homeExtras = null
         super.onDestroyView()
         _binding = null
     }
