@@ -14,10 +14,6 @@
     <string name="white">Λευκό</string>
     <string name="change_default_launcher">Αλλαγή προεπιλεγμένου launcher</string>
     <string name="privacy">Απόρρητο</string>
-    <string name="share">Κοινοποίηση</string>
-    <string name="share_now">Κοινοποίηση τώρα</string>
-    <string name="rate">Αξιολόγηση</string>
-    <string name="rate_now">Αξιολόγηση τώρα</string>
     <string name="follow">Ακολούθηση</string>
     <string name="email">Email</string>
     <string name="donate">Δωρεά</string>
@@ -53,40 +49,22 @@
     <string name="system_default">Σύστημα</string>
     <string name="dark">Σκούρο</string>
     <string name="light">Ανοιχτόχρωμο</string>
-    <string name="welcome_to_olauncher_settings">Καλώς ήρθατε στις ρυθμίσεις!
-        \n\nΘυμηθείτε, αν έχετε οποιεσδήποτε ερωτήσεις, η σελίδα Σχετικά έχει την απάντηση.</string>
-    <string name="rate_us_message">Γεια σας, δεν θα ξαναδείτε αυτό το μήνυμα.
-        \n\nΑν βρίσκετε το Olauncher χρήσιμο, θα μπορούσατε να αφήσετε μια αξιολόγηση 5 αστέρων; Θα σημαίνει πολλά για εμάς. Ευχαριστούμε!</string>
-    <string name="share_message">Χρειαζόμαστε τη βοήθειά σας! Πιστεύουμε ότι όλοι πρέπει να γνωρίζουν για το Olauncher και τα οφέλη του, αλλά δεν μπορούμε να το κάνουμε μόνοι μας.
-        \n\nΘα μπορούσατε να μοιραστείτε το Olauncher με τους φίλους, την οικογένεια και τους ακολούθους σας; Ευχαριστούμε για την υποστήριξή σας! ❤</string>
-    <string name="keyboard_message">Γεια σας, το πληκτρολόγιο είναι ο ταχύτερος τρόπος για να βρείτε και να ανοίξετε εφαρμογές στο Olauncher. Μπορούμε να σας ζητήσουμε να το αφήσετε ενεργό για λίγες ακόμη ημέρες και μετά να αποφασίσετε;
-        \n\nΗ επιλογή είναι πάντα δική σας.</string>
     <string name="digital_wellbeing_message">Αν θέλετε να ορίσετε χρονικά όρια για συγκεκριμένες εφαρμογές, η λειτουργία Ψηφιακή Ευεξία του Android μπορεί να σας βοηθήσει. Αναζητήστε το Ψηφιακή Ευεξία στις ρυθμίσεις του τηλεφώνου σας και ενεργοποιήστε το.</string>
     <string name="app_usage_message">Για να εμφανίσετε/αποκρύψετε τον χρόνο οθόνης στην αρχική οθόνη, επιτρέψτε ή απορρίψτε την άδεια χρήσης εφαρμογών.
         \n\nΣημείωση: Δεν συλλέγονται δεδομένα χρήσης εφαρμογών. Όλα επεξεργάζονται στη συσκευή σας.</string>
-    <string name="pro_message">Το Olauncher διαθέτει επίσης μια έκδοση pro με το όνομα Pro Launcher. Έχει επιπλέον λειτουργίες όπως καιρός, widgets, γραμματοσειρές, φάκελοι, ταπετσαρίες AMOLED και άλλα.
-        \n\nΕίναι επίσης ο καλύτερος τρόπος να υποστηρίξετε τους προγραμματιστές του Olauncher. Ρίξτε μια ματιά!</string>
-    <string name="wallpaper_message">Το Olauncher προσφέρει καθημερινά όμορφες νέες ταπετσαρίες. Δώστε στην αρχική σας οθόνη μια νέα εμφάνιση κάθε μέρα, δωρεάν!
-        \n\nΘέλετε να το δοκιμάσετε;</string>
-    <string name="accessibility_service_description">Η άδεια προσβασιμότητας απαιτείται για την ενεργοποίηση της χειρονομίας - διπλό πάτημα για κλείδωμα. Κανένα δεδομένο που αποκτάται από το Olauncher μέσω αυτής της υπηρεσίας δεν εγκαταλείπει τη συσκευή σας.</string>
-    <string name="support_olauncher_for_free">Υποστηρίξτε το Olauncher δωρεάν χρησιμοποιώντας τον σύνδεσμο συνεργάτη μας στο Amazon.</string>
-    <string name="support_olauncher_message">Κάθε φορά που αγοράζετε κάτι μέσω του συνδέσμου μας, λαμβάνουμε μια μικρή προμήθεια. Αποθηκεύστε τον σύνδεσμο και χρησιμοποιήστε τον όποτε κάνετε αγορές online.\nΕυχαριστούμε!</string>
+    <string name="accessibility_service_description">Η άδεια προσβασιμότητας απαιτείται για την ενεργοποίηση της χειρονομίας - διπλό πάτημα για κλείδωμα. Κανένα δεδομένο που αποκτάται από το Tlauncher μέσω αυτής της υπηρεσίας δεν εγκαταλείπει τη συσκευή σας.</string>
     <string name="open">Άνοιγμα συνδέσμου</string>
     <string name="copy">Αντιγραφή</string>
     <string name="close">Κλείσιμο</string>
     <string name="not_now">Όχι τώρα</string>
-    <string name="public_roadmap">Δημόσιος οδικός χάρτης Olauncher</string>
-    <string name="roadmap">Οδικός χάρτης</string>
     <string name="date">Ημερομηνία</string>
     <string name="date_only">Μόνο ημερομηνία</string>
     <string name="bottom_on">Κάτω: Ενεργό</string>
     <string name="bottom_off">Κάτω: Ανενεργό</string>
     <string name="please_set_olauncher_as_default_first">Ορίστε πρώτα το Olauncher ως προεπιλογή</string>
-    <string name="affiliate">Συνεργάτης</string>
     <string name="tip_start_typing_for_rename">Συμβουλή: Ξεκινήστε να πληκτρολογείτε για επιλογή ΜΕΤΟΝΟΜΑΣΙΑΣ εφαρμογής</string>
-    <string name="hidden_apps_message">Σημείωση: Πατήστε στο \'Olauncher\' στην κορυφή αυτής της σελίδας Ρυθμίσεων για να βρείτε τις κρυφές εφαρμογές σας.\n\nΠερισσότερες λεπτομέρειες διαθέσιμες στη σελίδα Σχετικά.</string>
     <string name="accessibility_permission">Άδεια προσβασιμότητας</string>
-    <string name="accessibility_disclosure">Το Olauncher χρησιμοποιεί το Accessibility Service API για μία μόνο λειτουργία: Διπλό πάτημα για κλείδωμα. Επιτρέπει στο Olauncher να κλειδώνει την οθόνη σας όταν πατάτε δύο φορές στην αρχική οθόνη.\n\nΗ υπηρεσία βλέπει μόνο τα πατήματα μέσα στο Olauncher και τα χρησιμοποιεί μόνο για να κλειδώσει την οθόνη σας. Δεν βλέπει άλλες εφαρμογές ούτε ό,τι πληκτρολογείτε.\n\nΚανένα δεδομένο δεν συλλέγεται, αποθηκεύεται ή κοινοποιείται. Τίποτα δεν φεύγει από τη συσκευή σας.\n\nΠατήστε Αποδοχή και, στη συνέχεια, ενεργοποιήστε το Olauncher στις ρυθμίσεις Προσβασιμότητας της συσκευής σας.</string>
+    <string name="accessibility_disclosure">Το Tlauncher χρησιμοποιεί το Accessibility Service API για μία μόνο λειτουργία: Διπλό πάτημα για κλείδωμα. Επιτρέπει στο Tlauncher να κλειδώνει την οθόνη σας όταν πατάτε δύο φορές στην αρχική οθόνη.\n\nΗ υπηρεσία βλέπει μόνο τα πατήματα μέσα στο Tlauncher και τα χρησιμοποιεί μόνο για να κλειδώσει την οθόνη σας. Δεν βλέπει άλλες εφαρμογές ούτε ό,τι πληκτρολογείτε.\n\nΚανένα δεδομένο δεν συλλέγεται, αποθηκεύεται ή κοινοποιείται. Τίποτα δεν φεύγει από τη συσκευή σας.\n\nΠατήστε Αποδοχή και, στη συνέχεια, ενεργοποιήστε το Tlauncher στις ρυθμίσεις Προσβασιμότητας της συσκευής σας.</string>
     <string name="accept">Αποδοχή</string>
     <string name="permission">Άδεια</string>
     <string name="double_tap_lock">Διπλό πάτημα για κλείδωμα</string>
@@ -126,9 +104,6 @@
     <string name="screen_time">Χρόνος οθόνης</string>
     <string name="learn_more">Μάθετε περισσότερα</string>
     <string name="did_you_know">Το γνωρίζατε;</string>
-    <string name="leave_a_review">Αφήστε μια αξιολόγηση</string>
-    <string name="review_message">Το Olauncher είναι δωρεάν και θα παραμείνει πάντα. Δεν έχει διαφημίσεις, δεν συλλέγει δεδομένα και μειώνει τον χρόνο οθόνης σας, οδηγώντας σε μια πιο υγιή ζωή.
-        \n\nΕλπίζουμε να το απολαύσετε. Πείτε μας τη γνώμη σας.</string>
     <string name="alignment_changed">Η στοίχιση άλλαξε ✅</string>
     <string name="home_screen">Αρχική οθόνη</string>
     <string name="hey">Γεια</string>

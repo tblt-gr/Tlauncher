@@ -14,10 +14,6 @@
     <string name="white">Hvit</string>
     <string name="change_default_launcher">Endre standard launcher</string>
     <string name="privacy">Personvern</string>
-    <string name="share">Del</string>
-    <string name="share_now">Del nå</string>
-    <string name="rate">Vurder</string>
-    <string name="rate_now">Vurder nå</string>
     <string name="follow">Følg</string>
     <string name="email">E-post</string>
     <string name="donate">Doner</string>
@@ -53,40 +49,22 @@
     <string name="system_default">System</string>
     <string name="dark">Mørk</string>
     <string name="light">Lys</string>
-    <string name="welcome_to_olauncher_settings">Velkommen til innstillingene!
-        \n\nHusk at hvis du har spørsmål, finner du svar på vår Om-side.</string>
-    <string name="rate_us_message">Hei, du vil ikke se denne meldingen igjen.
-        \n\nHvis du synes Olauncher er nyttig, kan du legge igjen en 5-stjerners vurdering? Det vil bety mye for oss. Takk!</string>
-    <string name="share_message">Vi trenger din hjelp! Vi mener alle bør vite om Olauncher og fordelene ved det, men vi klarer det ikke alene.
-        \n\nKan du dele Olauncher med venner, familie og følgere? Takk for støtten din! ❤</string>
-    <string name="keyboard_message">Hei, tastaturet er den raskeste måten å finne og åpne apper på i Olauncher. Kan vi be deg la det stå på i noen dager til før du bestemmer deg?
-        \n\nValget er alltid ditt.</string>
     <string name="digital_wellbeing_message">Hvis du vil angi tidsbegrensninger for bestemte apper, kan Androids Digital velvære-funksjon hjelpe deg med det. Søk etter Digital velvære i telefoninnstillingene og aktiver den.</string>
     <string name="app_usage_message">For å vise/skjule skjermtiden din på startskjermen må du tillate eller avslå tillatelsen for appbruk.
         \n\nMerk: Ingen data om appbruk samles inn. Alt behandles på enheten din.</string>
-    <string name="pro_message">Olauncher har også en pro-versjon som heter Pro Launcher. Den har ekstra funksjoner som vær, widgeter, skrifttyper, mapper, AMOLED-bakgrunner og mer.
-        \n\nDet er også den beste måten å støtte utviklerne av Olauncher på. Sjekk den ut!</string>
-    <string name="wallpaper_message">Olauncher tilbyr vakre nye bakgrunnsbilder daglig. Gi startskjermen din et nytt utseende hver dag, helt gratis!
-        \n\nVil du prøve det?</string>
-    <string name="accessibility_service_description">Tilgjengelighetstillatelsen kreves for å aktivere bevegelsen - dobbelttrykk for å låse. Ingen data hentet av Olauncher via denne tjenesten forlater enheten din.</string>
-    <string name="support_olauncher_for_free">Støtt Olauncher gratis ved å bruke vår Amazon-partnerlenke.</string>
-    <string name="support_olauncher_message">Hver gang du kjøper noe via lenken vår, får vi en liten provisjon. Lagre lenken og bruk den når du handler på nett.\nTakk!</string>
+    <string name="accessibility_service_description">Tilgjengelighetstillatelsen kreves for å aktivere bevegelsen - dobbelttrykk for å låse. Ingen data hentet av Tlauncher via denne tjenesten forlater enheten din.</string>
     <string name="open">Åpne lenke</string>
     <string name="copy">Kopier</string>
     <string name="close">Lukk</string>
     <string name="not_now">Ikke nå</string>
-    <string name="public_roadmap">Olauncher offentlig veikart</string>
-    <string name="roadmap">Veikart</string>
     <string name="date">Dato</string>
     <string name="date_only">Kun dato</string>
     <string name="bottom_on">Nederst: På</string>
     <string name="bottom_off">Nederst: Av</string>
     <string name="please_set_olauncher_as_default_first">Angi først Olauncher som standard</string>
-    <string name="affiliate">Partner</string>
     <string name="tip_start_typing_for_rename">Tips: Begynn å skrive for å få opp alternativet for å endre navn på appen</string>
-    <string name="hidden_apps_message">Merk: Trykk på \'Olauncher\' øverst på denne innstillingssiden for å finne de skjulte appene dine.\n\nFlere detaljer finnes på vår Om-side.</string>
     <string name="accessibility_permission">Tillatelse for tilgjengelighet</string>
-    <string name="accessibility_disclosure">Olauncher bruker Accessibility Service API til bare én funksjon: Dobbelttrykk for å låse. Den lar Olauncher låse skjermen når du dobbelttrykker på startskjermen.\n\nTjenesten ser bare trykk inne i Olauncher og bruker dem bare til å låse skjermen. Den ser ikke på andre apper eller noe du skriver.\n\nIngen data blir samlet inn, lagret eller delt. Ingenting forlater enheten din.\n\nTrykk på Godta, og slå deretter på Olauncher i Tilgjengelighet-innstillingene på enheten.</string>
+    <string name="accessibility_disclosure">Tlauncher bruker Accessibility Service API til bare én funksjon: Dobbelttrykk for å låse. Den lar Tlauncher låse skjermen når du dobbelttrykker på startskjermen.\n\nTjenesten ser bare trykk inne i Tlauncher og bruker dem bare til å låse skjermen. Den ser ikke på andre apper eller noe du skriver.\n\nIngen data blir samlet inn, lagret eller delt. Ingenting forlater enheten din.\n\nTrykk på Godta, og slå deretter på Tlauncher i Tilgjengelighet-innstillingene på enheten.</string>
     <string name="accept">Godta</string>
     <string name="permission">Tillatelse</string>
     <string name="double_tap_lock">Dobbelttrykk for å låse</string>
@@ -126,9 +104,6 @@
     <string name="screen_time">Skjermtid</string>
     <string name="learn_more">Les mer</string>
     <string name="did_you_know">Visste du det?</string>
-    <string name="leave_a_review">Legg igjen en vurdering</string>
-    <string name="review_message">Olauncher er gratis og vil alltid være det. Den har ingen reklame, samler ikke inn data og reduserer skjermtiden din, noe som gir et sunnere liv.
-        \n\nVi håper du liker den. Fortell oss hva du synes.</string>
     <string name="alignment_changed">Justering endret ✅</string>
     <string name="home_screen">Startskjerm</string>
     <string name="hey">Hei</string>

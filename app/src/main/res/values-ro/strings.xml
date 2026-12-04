@@ -14,10 +14,6 @@
     <string name="white">Alb</string>
     <string name="change_default_launcher">Schimbă launcherul implicit</string>
     <string name="privacy">Confidențialitate</string>
-    <string name="share">Distribuie</string>
-    <string name="share_now">Distribuie acum</string>
-    <string name="rate">Evaluează</string>
-    <string name="rate_now">Evaluează acum</string>
     <string name="follow">Urmărește</string>
     <string name="email">E-mail</string>
     <string name="donate">Donează</string>
@@ -53,40 +49,22 @@
     <string name="system_default">Sistem</string>
     <string name="dark">Întunecat</string>
     <string name="light">Luminos</string>
-    <string name="welcome_to_olauncher_settings">Bine ai venit în setări!
-        \n\nȚine minte, dacă ai întrebări, pagina Despre are răspunsul.</string>
-    <string name="rate_us_message">Salut, nu vei mai vedea acest mesaj din nou.
-        \n\nDacă găsești Olauncher util, ai putea să ne lași o recenzie de 5 stele? Ar însemna enorm pentru noi. Mulțumim!</string>
-    <string name="share_message">Avem nevoie de ajutorul tău! Credem că toată lumea ar trebui să știe despre Olauncher și beneficiile sale, dar nu putem face asta singuri.
-        \n\nAi putea distribui Olauncher prietenilor, familiei și urmăritorilor tăi? Îți mulțumim pentru sprijin! ❤</string>
-    <string name="keyboard_message">Salut, tastatura este cea mai rapidă modalitate de a găsi și lansa aplicații în Olauncher. Te putem ruga să o lași activată câteva zile în plus și apoi să decizi?
-        \n\nAlegerea îți aparține întotdeauna.</string>
     <string name="digital_wellbeing_message">Dacă vrei să setezi limite de timp pentru anumite aplicații, funcția Bunăstare digitală din Android te poate ajuta. Caută Bunăstare digitală în setările telefonului și activeaz-o.</string>
     <string name="app_usage_message">Pentru a afișa/ascunde timpul petrecut pe ecran de pe ecranul de start, permite sau refuză permisiunea de utilizare a aplicațiilor.
         \n\nNotă: Nu se colectează date privind utilizarea aplicațiilor. Totul este procesat pe dispozitivul tău.</string>
-    <string name="pro_message">Olauncher are și o versiune pro numită Pro Launcher. Aceasta are funcții suplimentare precum vremea, widgeturi, fonturi, foldere, fundaluri AMOLED și altele.
-        \n\nEste, de asemenea, cea mai bună modalitate de a sprijini dezvoltatorii Olauncher. Aruncă o privire!</string>
-    <string name="wallpaper_message">Olauncher oferă fundaluri noi și frumoase zilnic, gratuit. Dă ecranului tău de start un aspect nou în fiecare zi, gratis!
-        \n\nVrei să încerci?</string>
-    <string name="accessibility_service_description">Permisiunea de accesibilitate este necesară pentru a activa gestul - atinge dublu pentru blocare. Niciun fel de date obținute de Olauncher prin acest serviciu nu părăsesc dispozitivul tău.</string>
-    <string name="support_olauncher_for_free">Sprijină Olauncher gratuit folosind linkul nostru afiliat Amazon.</string>
-    <string name="support_olauncher_message">De fiecare dată când cumperi ceva folosind linkul nostru, primim un mic comision. Te rugăm să salvezi linkul și să îl folosești ori de câte ori faci cumpărături online.\nMulțumim!</string>
+    <string name="accessibility_service_description">Permisiunea de accesibilitate este necesară pentru a activa gestul - atinge dublu pentru blocare. Niciun fel de date obținute de Tlauncher prin acest serviciu nu părăsesc dispozitivul tău.</string>
     <string name="open">Deschide linkul</string>
     <string name="copy">Copiază</string>
     <string name="close">Închide</string>
     <string name="not_now">Nu acum</string>
-    <string name="public_roadmap">Foaia de parcurs publică Olauncher</string>
-    <string name="roadmap">Foaie de parcurs</string>
     <string name="date">Dată</string>
     <string name="date_only">Doar data</string>
     <string name="bottom_on">Jos: Activat</string>
     <string name="bottom_off">Jos: Dezactivat</string>
     <string name="please_set_olauncher_as_default_first">Te rugăm să setezi mai întâi Olauncher ca implicit</string>
-    <string name="affiliate">Afiliat</string>
     <string name="tip_start_typing_for_rename">Sfat: Începe să tastezi pentru opțiunea de REDENUMIRE aplicație</string>
-    <string name="hidden_apps_message">Notă: Atinge \'Olauncher\' în partea de sus a acestei pagini de setări pentru a găsi aplicațiile tale ascunse.\n\nMai multe detalii sunt disponibile pe pagina noastră Despre.</string>
     <string name="accessibility_permission">Permisiune de accesibilitate</string>
-    <string name="accessibility_disclosure">Olauncher folosește Accessibility Service API pentru o singură funcție: Atinge dublu pentru blocare. Aceasta îi permite lui Olauncher să îți blocheze ecranul când atingi de două ori ecranul de pornire.\n\nServiciul vede doar atingerile din Olauncher și le folosește doar pentru a-ți bloca ecranul. Nu se uită la alte aplicații sau la ce tastezi.\n\nNicio dată nu este colectată, stocată sau partajată. Nimic nu părăsește dispozitivul tău.\n\nAtinge Acceptă, apoi activează Olauncher în setările de Accesibilitate ale dispozitivului.</string>
+    <string name="accessibility_disclosure">Tlauncher folosește Accessibility Service API pentru o singură funcție: Atinge dublu pentru blocare. Aceasta îi permite lui Tlauncher să îți blocheze ecranul când atingi de două ori ecranul de pornire.\n\nServiciul vede doar atingerile din Tlauncher și le folosește doar pentru a-ți bloca ecranul. Nu se uită la alte aplicații sau la ce tastezi.\n\nNicio dată nu este colectată, stocată sau partajată. Nimic nu părăsește dispozitivul tău.\n\nAtinge Acceptă, apoi activează Tlauncher în setările de Accesibilitate ale dispozitivului.</string>
     <string name="accept">Acceptă</string>
     <string name="permission">Permisiune</string>
     <string name="double_tap_lock">Atinge dublu pentru blocare</string>
@@ -126,9 +104,6 @@
     <string name="screen_time">Timp pe ecran</string>
     <string name="learn_more">Află mai multe</string>
     <string name="did_you_know">Știai că?</string>
-    <string name="leave_a_review">Lasă o recenzie</string>
-    <string name="review_message">Olauncher este gratuit și va rămâne mereu așa. Nu are reclame, nu colectează date și îți reduce timpul petrecut pe ecran, ducând la o viață mai sănătoasă.
-        \n\nSperăm că îl vei aprecia. Spune-ne ce părere ai.</string>
     <string name="alignment_changed">Aliniere schimbată ✅</string>
     <string name="home_screen">Ecran de start</string>
     <string name="hey">Salut</string>

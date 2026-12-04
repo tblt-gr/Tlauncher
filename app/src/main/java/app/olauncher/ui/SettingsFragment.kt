@@ -1,11 +1,13 @@
 package app.olauncher.ui
 
+import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -16,6 +18,8 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModelProvider
@@ -40,7 +44,6 @@ import app.olauncher.helper.isTablet
 import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openUrl
 import app.olauncher.helper.setPlainWallpaper
-import app.olauncher.helper.shareApp
 import app.olauncher.helper.OlDialog
 import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
@@ -57,6 +60,33 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
     private var dialog: OlDialog? = null
+    private var extrasSettings: TlauncherSettings? = null
+
+    private val openCalendarPermissionSettings = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val context = requireContext()
+        if (CalendarRepository.permitted(context)) ExtrasStore.setCalendar(context, true)
+        extrasSettings?.render()
+    }
+
+    private val requestCalendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val context = requireContext()
+        ExtrasStore.setCalendar(context, granted)
+        extrasSettings?.render()
+        if (!granted && _binding != null) {
+            AlertDialog.Builder(context)
+                .setTitle(R.string.tl_calendar)
+                .setMessage(R.string.tl_calendar_permission)
+                .setPositiveButton(R.string.tl_open_app_settings) { _, _ ->
+                    openCalendarPermissionSettings.launch(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    )
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
@@ -66,6 +96,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = Prefs(requireContext())
+        prefs.firstSettingsOpen = false
         viewModel = activity?.run {
             ViewModelProvider(this)[MainViewModel::class.java]
         } ?: throw Exception("Invalid Activity")
@@ -76,7 +107,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         checkAdminPermission()
 
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
-        TlauncherSettings.install(this, binding.scrollLayout)
+        extrasSettings = TlauncherSettings(this, binding) {
+            requestCalendarPermission.launch(Manifest.permission.READ_CALENDAR)
+        }
         populateKeyboardText()
         populateScreenTimeOnOff()
         populateLockSettings()
@@ -90,10 +123,14 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateStatusBar()
         populateDateTime()
         populateSwipeApps()
-        populateActionHints()
         initClickListeners()
         initObservers()
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        extrasSettings?.render()
     }
 
     override fun onClick(view: View) {
@@ -119,15 +156,13 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
 
-            R.id.aboutOlauncher -> {
-                prefs.aboutClicked = true
-                requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
-            }
-
-            R.id.share -> requireActivity().shareApp()
-
-            R.id.github -> requireContext().openUrl(Constants.URL_OLAUNCHER_GITHUB)
-            R.id.privacy -> requireContext().openUrl(Constants.URL_OLAUNCHER_PRIVACY)
+            R.id.aboutOlauncher -> requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
+            R.id.github -> requireContext().openUrl(Constants.URL_TLAUNCHER_GITHUB)
+            R.id.privacy -> AlertDialog.Builder(requireContext())
+                .setTitle(R.string.privacy)
+                .setMessage(R.string.tl_privacy_notice)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
         }
     }
 
@@ -159,40 +194,24 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.appInfo.setOnClickListener(this)
         binding.setLauncher.setOnClickListener(this)
         binding.aboutOlauncher.setOnClickListener(this)
-        binding.autoShowKeyboard.setOnClickListener(this)
-        binding.toggleLock.setOnClickListener(this)
-        // Home button for recents feature disabled
-        // binding.homeButtonRecents.setOnClickListener(this)
-        binding.homeAppsNum.setOnClickListener(this)
-        binding.screenTimeOnOff.setOnClickListener(this)
         binding.dailyWallpaperUrl.setOnClickListener(this)
-        binding.dailyWallpaper.setOnClickListener(this)
-        binding.alignment.setOnClickListener(this)
-        binding.statusBar.setOnClickListener(this)
-        binding.dateTime.setOnClickListener(this)
-        binding.swipeLeftApp.setOnClickListener(this)
-        binding.swipeRightApp.setOnClickListener(this)
-        binding.appThemeText.setOnClickListener(this)
-        binding.textSizeValue.setOnClickListener(this)
-        binding.boldFont.setOnClickListener(this)
-
-        binding.share.setOnClickListener(this)
         binding.github.setOnClickListener(this)
         binding.privacy.setOnClickListener(this)
 
-        binding.dailyWallpaper.setOnLongClickListener(this)
-        binding.alignment.setOnLongClickListener(this)
-        binding.appThemeText.setOnLongClickListener(this)
-        binding.swipeLeftApp.setOnLongClickListener(this)
-        binding.swipeRightApp.setOnLongClickListener(this)
-        binding.toggleLock.setOnLongClickListener(this)
+        listOf(binding.homeAppsNum, binding.dateTime, binding.statusBar, binding.screenTimeOnOff,
+            binding.textSizeValue, binding.boldFont, binding.autoShowKeyboard).forEach { value ->
+            (value.parent as View).setOnClickListener { onClick(value) }
+        }
+        listOf(binding.alignment, binding.appThemeText, binding.dailyWallpaper, binding.swipeLeftApp,
+            binding.swipeRightApp, binding.toggleLock).forEach { value ->
+            (value.parent as View).apply {
+                setOnClickListener { onClick(value) }
+                setOnLongClickListener { onLongClick(value) }
+            }
+        }
     }
 
     private fun initObservers() {
-        if (prefs.firstSettingsOpen) {
-            viewModel.showDialog.postValue(Constants.Dialog.ABOUT)
-            prefs.firstSettingsOpen = false
-        }
         viewModel.isOlauncherDefault.observe(viewLifecycleOwner) {
             if (it) {
                 binding.setLauncher.text = getString(R.string.change_default_launcher)
@@ -483,13 +502,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun toggleKeyboardText() {
-        if (prefs.autoShowKeyboard && prefs.keyboardMessageShown.not()) {
-            viewModel.showDialog.postValue(Constants.Dialog.KEYBOARD)
-            prefs.keyboardMessageShown = true
-        } else {
-            prefs.autoShowKeyboard = !prefs.autoShowKeyboard
-            populateKeyboardText()
-        }
+        prefs.autoShowKeyboard = !prefs.autoShowKeyboard
+        populateKeyboardText()
     }
 
     private fun updateTheme(appTheme: Int) {
@@ -669,22 +683,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         )
     }
 
-    private fun populateActionHints() {
-        if (prefs.aboutClicked.not())
-            binding.aboutOlauncher.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_info, 0)
-    }
-
     override fun onDestroyView() {
         // Dismissing the text size dialog applies any pending scale via its dismiss listener
         dialog?.dismiss()
         dialog = null
+        extrasSettings?.close()
+        extrasSettings = null
         applyTextSizeScale()
         super.onDestroyView()
         _binding = null
     }
 
-    override fun onDestroy() {
-        viewModel.checkForMessages.call()
-        super.onDestroy()
-    }
 }

@@ -2,7 +2,6 @@ package app.olauncher.helper.usageStats
 
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
-import android.util.Log
 
 /**
  * “…a diminutive Guardian who traveled backward through time…”
@@ -66,7 +65,6 @@ class UnmatchedCloseEventGuardian(private val usageStatsManager: UsageStatsManag
         }
 
         val result = if (open) "True" else "Faulty"
-        Log.d("Guardian", "Scanned for package ${event.packageName} and determined event to be $result")
 
         // Event is valid if it was previously opened (within SCAN_INTERVAL)
         return open

@@ -200,17 +200,8 @@ class MainActivity : AppCompatActivity() {
         }
         viewModel.showDialog.observe(this) {
             when (it) {
-                Constants.Dialog.ABOUT -> {
-                    showMessage(R.string.app_name, R.string.welcome_to_olauncher_settings, R.string.okay) {}
-                }
-
                 Constants.Dialog.HIDDEN -> {
-                    showMessage(R.string.hidden_apps, R.string.hidden_apps_message, R.string.okay) {
-                    }
-                }
-
-                Constants.Dialog.KEYBOARD -> {
-                    showMessage(R.string.app_name, R.string.keyboard_message, R.string.okay) {
+                    showMessage(R.string.hidden_apps, R.string.tl_hidden_apps_message, R.string.okay) {
                     }
                 }
 

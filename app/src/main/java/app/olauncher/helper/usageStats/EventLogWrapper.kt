@@ -5,7 +5,6 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.icu.util.Calendar
-import android.util.Log
 import java.util.concurrent.TimeUnit
 import java.util.function.BiConsumer
 import kotlin.math.max
@@ -207,7 +206,6 @@ class EventLogWrapper(private val context: Context) {
                             foregroundProcess
                         )
                     )
-                    Log.d("EventLogWrapper", "Assuming that application $foregroundProcess has been used the whole query time")
                 }
             }
         }

@@ -34,7 +34,6 @@ import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.graphics.createBitmap
-import androidx.core.net.toUri
 import app.olauncher.BuildConfig
 import app.olauncher.R
 import app.olauncher.data.AppModel
@@ -610,29 +609,6 @@ fun Context.getColorFromAttr(
     return typedValue.data
 }
 
-fun Context.shareApp() {
-    val message = getString(R.string.app_name) + "\n" + Constants.URL_OLAUNCHER_GITHUB
-    val sendIntent: Intent = Intent().apply {
-        action = Intent.ACTION_SEND
-        putExtra(Intent.EXTRA_TEXT, message)
-        type = "text/plain"
-    }
-
-    val shareIntent = Intent.createChooser(sendIntent, null)
-    startActivity(shareIntent)
-}
-
-fun Context.rateApp() {
-    val intent = Intent(
-        Intent.ACTION_VIEW,
-        Constants.URL_OLAUNCHER_PLAY_STORE.toUri()
-    )
-    var flags = Intent.FLAG_ACTIVITY_NO_HISTORY or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-    flags = flags or Intent.FLAG_ACTIVITY_NEW_DOCUMENT
-    intent.addFlags(flags)
-    startActivity(intent)
-}
-
 @RequiresApi(Build.VERSION_CODES.N_MR1)
 fun Context.deletePinnedShortcut(packageName: String, shortcutIdToDelete: String, user: UserHandle) {
     val launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
@@ -660,12 +636,12 @@ fun Context.deletePinnedShortcut(packageName: String, shortcutIdToDelete: String
     } catch (e: SecurityException) {
         // Handle cases where the app doesn't have permission
         // (e.g., not the default launcher or active voice interaction service)
-        Log.e("ShortcutHelper", "Permission denied to modify pinned shortcuts for $packageName", e)
+        Log.e("ShortcutHelper", "Permission denied to modify pinned shortcuts")
     } catch (e: IllegalStateException) {
         // Handle cases where the user profile is locked or not running
-        Log.e("ShortcutHelper", "User profile unavailable for modifying pinned shortcuts for $packageName", e)
+        Log.e("ShortcutHelper", "User profile unavailable for modifying pinned shortcuts")
     } catch (e: Exception) {
         // Handle other potential exceptions (like RemoteException wrapped)
-        Log.e("ShortcutHelper", "Failed to modify pinned shortcuts for $packageName", e)
+        Log.e("ShortcutHelper", "Failed to modify pinned shortcuts")
     }
 }

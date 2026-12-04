@@ -5,12 +5,17 @@ A minimal, ad-free Android launcher based on [Olauncher](https://github.com/tanu
 ## Features
 
 - Text-only home screen with up to 10 app shortcuts.
-- Current weather and conditions, with an optional daily minimum and maximum.
-- Configurable weather location using Open-Meteo.
-- Today's calendar events, displayed one at a time with a 30-second rotation and swipe navigation.
-- Flat settings layout and no promotional prompts.
+- Current temperature and a weather icon. Set the city and the daily minimum/maximum display independently in settings.
+- Today's events from visible Android calendars, with a 30-second rotation and swipe navigation.
+- Compact settings with dedicated weather and calendar controls.
 
-Weather and calendar features are optional. Calendar access is read-only and stays on the device; weather requests send the selected location to Open-Meteo.
+## Privacy
+
+Tlauncher has no ads, trackers, analytics, or account and disables Android cloud backup of its settings. Calendar access is read-only, and launcher settings, calendar events, and screen time stay on the device.
+
+- Optional weather sends the entered city search and its language, or the selected location's coordinates, to Open-Meteo.
+- Optional daily wallpaper connects to GitHub and the image host to download images.
+- External links and explicit web searches open in the user's browser.
 
 ## Download
 

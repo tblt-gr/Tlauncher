@@ -233,6 +233,7 @@
     <!-- Tlauncher information header: positioned by HomeExtras. -->
     <TextView
         android:id="@+id/tlWeather"
+        android:drawablePadding="6dp"
         style="@style/TextSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

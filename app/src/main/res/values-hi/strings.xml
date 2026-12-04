@@ -14,10 +14,6 @@
     <string name="white">सफ़ेद</string>
     <string name="change_default_launcher">डिफ़ॉल्ट लॉन्चर बदलें</string>
     <string name="privacy">गोपनीयता</string>
-    <string name="share">शेयर करें</string>
-    <string name="share_now">अभी शेयर करें</string>
-    <string name="rate">रेटिंग दें</string>
-    <string name="rate_now">अभी रेटिंग दें</string>
     <string name="follow">फ़ॉलो करें</string>
     <string name="email">ईमेल</string>
     <string name="donate">डोनेट करें</string>
@@ -53,40 +49,22 @@
     <string name="system_default">सिस्टम</string>
     <string name="dark">डार्क</string>
     <string name="light">लाइट</string>
-    <string name="welcome_to_olauncher_settings">सेटिंग्स में आपका स्वागत है!
-        \n\nयाद रखें, अगर आपके कोई सवाल हैं, तो हमारे About पेज पर जवाब मिलेगा।</string>
-    <string name="rate_us_message">नमस्ते, आपको यह मैसेज दोबारा नहीं दिखेगा।
-        \n\nअगर आपको Olauncher उपयोगी लग रहा है, तो कृपया 5-स्टार रिव्यू दें? इसका हमारे लिए बहुत मतलब होगा। धन्यवाद!</string>
-    <string name="share_message">हमें आपकी मदद चाहिए! हमारा मानना है कि सभी को Olauncher और इसके फ़ायदों के बारे में पता होना चाहिए, लेकिन हम अकेले यह नहीं कर सकते।
-        \n\nकृपया Olauncher को अपने दोस्तों, परिवार और फॉलोअर्स के साथ शेयर करें? आपके सहयोग के लिए धन्यवाद! ❤</string>
-    <string name="keyboard_message">नमस्ते, Olauncher में ऐप्स ढूंढने और खोलने का सबसे तेज़ तरीका कीबोर्ड है। क्या हम आपसे अनुरोध कर सकते हैं कि इसे कुछ और दिनों के लिए ऑन रखें और फिर फ़ैसला करें?
-        \n\nचुनाव हमेशा आपका है।</string>
     <string name="digital_wellbeing_message">अगर आप कुछ ऐप्स के लिए समय सीमा तय करना चाहते हैं, तो Android की Digital Wellbeing फ़ीचर आपकी मदद कर सकती है। कृपया अपने फ़ोन की सेटिंग्स में Digital Wellbeing खोजें और उसे चालू करें।</string>
     <string name="app_usage_message">होम स्क्रीन पर अपना स्क्रीन टाइम दिखाने/छिपाने के लिए, कृपया ऐप उपयोग की अनुमति दें या हटाएं।
         \n\nनोट: कोई ऐप उपयोग डेटा एकत्र नहीं किया जाता। सब कुछ आपकी डिवाइस पर ही प्रोसेस होता है।</string>
-    <string name="pro_message">Olauncher का एक Pro वर्शन भी है जिसे Pro Launcher कहा जाता है। इसमें मौसम, विजेट्स, फॉन्ट्स, फ़ोल्डर्स, AMOLED वॉलपेपर जैसे अतिरिक्त फीचर्स हैं।
-        \n\nयह Olauncher के डेवलपर्स को सपोर्ट करने का सबसे अच्छा तरीका भी है। इसे ज़रूर देखें!</string>
-    <string name="wallpaper_message">Olauncher हर रोज़ मुफ़्त में खूबसूरत नए वॉलपेपर देता है। अपनी होम स्क्रीन को हर दिन एक नया लुक दें, बिल्कुल मुफ़्त!
-        \n\nक्या आप इसे आज़माना चाहेंगे?</string>
-    <string name="accessibility_service_description">डबल टैप से लॉक करने वाले जेस्चर को चालू करने के लिए एक्सेसिबिलिटी परमिशन ज़रूरी है। इस सर्विस के ज़रिए Olauncher द्वारा प्राप्त कोई भी डेटा आपकी डिवाइस से बाहर नहीं जाता।</string>
-    <string name="support_olauncher_for_free">हमारे Amazon अफिलिएट लिंक का उपयोग करके मुफ़्त में Olauncher को सपोर्ट करें।</string>
-    <string name="support_olauncher_message">जब भी आप हमारे लिंक से कुछ खरीदते हैं, हमें थोड़ा कमीशन मिलता है। कृपया लिंक सेव करें और जब भी ऑनलाइन शॉपिंग करें, इसका उपयोग करें।\nधन्यवाद!</string>
+    <string name="accessibility_service_description">डबल टैप से लॉक करने वाले जेस्चर को चालू करने के लिए एक्सेसिबिलिटी परमिशन ज़रूरी है। इस सर्विस के ज़रिए Tlauncher द्वारा प्राप्त कोई भी डेटा आपकी डिवाइस से बाहर नहीं जाता।</string>
     <string name="open">लिंक खोलें</string>
     <string name="copy">कॉपी करें</string>
     <string name="close">बंद करें</string>
     <string name="not_now">अभी नहीं</string>
-    <string name="public_roadmap">Olauncher का सार्वजनिक रोडमैप</string>
-    <string name="roadmap">रोडमैप</string>
     <string name="date">दिनांक</string>
     <string name="date_only">सिर्फ़ दिनांक</string>
     <string name="bottom_on">नीचे: चालू</string>
     <string name="bottom_off">नीचे: बंद</string>
     <string name="please_set_olauncher_as_default_first">कृपया पहले Olauncher को डिफ़ॉल्ट सेट करें</string>
-    <string name="affiliate">अफिलिएट</string>
     <string name="tip_start_typing_for_rename">टिप: ऐप का नाम बदलने के विकल्प के लिए टाइप करना शुरू करें</string>
-    <string name="hidden_apps_message">नोट: अपनी छिपी हुई ऐप्स ढूंढने के लिए इस Settings पेज के ऊपर \'Olauncher\' पर टैप करें।\n\nअधिक जानकारी हमारे About पेज पर उपलब्ध है।</string>
     <string name="accessibility_permission">एक्सेसिबिलिटी अनुमति</string>
-    <string name="accessibility_disclosure">Olauncher, Accessibility Service API का इस्तेमाल सिर्फ़ एक फ़ीचर के लिए करता है: “लॉक करने के लिए डबल टैप करें”। इससे होम स्क्रीन पर डबल टैप करने पर Olauncher आपकी स्क्रीन लॉक कर पाता है।\n\nयह सर्विस सिर्फ़ Olauncher के अंदर किए गए टैप देखती है, और उनका इस्तेमाल सिर्फ़ आपकी स्क्रीन लॉक करने के लिए करती है। यह दूसरे ऐप या आपका टाइप किया हुआ कुछ भी नहीं देखती।\n\nकोई डेटा इकट्ठा, सेव या शेयर नहीं किया जाता। कुछ भी आपके डिवाइस से बाहर नहीं जाता।\n\n“स्वीकार करें” पर टैप करें, फिर अपने डिवाइस की एक्सेसिबिलिटी सेटिंग में Olauncher चालू करें।</string>
+    <string name="accessibility_disclosure">Tlauncher, Accessibility Service API का इस्तेमाल सिर्फ़ एक फ़ीचर के लिए करता है: “लॉक करने के लिए डबल टैप करें”। इससे होम स्क्रीन पर डबल टैप करने पर Tlauncher आपकी स्क्रीन लॉक कर पाता है।\n\nयह सर्विस सिर्फ़ Tlauncher के अंदर किए गए टैप देखती है, और उनका इस्तेमाल सिर्फ़ आपकी स्क्रीन लॉक करने के लिए करती है। यह दूसरे ऐप या आपका टाइप किया हुआ कुछ भी नहीं देखती।\n\nकोई डेटा इकट्ठा, सेव या शेयर नहीं किया जाता। कुछ भी आपके डिवाइस से बाहर नहीं जाता।\n\n“स्वीकार करें” पर टैप करें, फिर अपने डिवाइस की एक्सेसिबिलिटी सेटिंग में Tlauncher चालू करें।</string>
     <string name="accept">स्वीकार करें</string>
     <string name="permission">परमिशन</string>
     <string name="double_tap_lock">लॉक करने के लिए डबल टैप करें</string>
@@ -126,9 +104,6 @@
     <string name="screen_time">स्क्रीन टाइम</string>
     <string name="learn_more">और जानें</string>
     <string name="did_you_know">क्या आप जानते हैं?</string>
-    <string name="leave_a_review">रिव्यू दें</string>
-    <string name="review_message">Olauncher मुफ़्त है और हमेशा मुफ़्त रहेगा। इसमें कोई विज्ञापन नहीं है, यह कोई डेटा एकत्र नहीं करता, और आपके स्क्रीन टाइम को कम करके एक स्वस्थ जीवन देता है।
-        \n\nहमें उम्मीद है कि आपको यह पसंद आएगा। हमें बताएं आप क्या सोचते हैं।</string>
     <string name="alignment_changed">अलाइनमेंट बदल गया ✅</string>
     <string name="home_screen">होम स्क्रीन</string>
     <string name="hey">नमस्ते</string>

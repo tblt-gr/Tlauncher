@@ -1,30 +1,24 @@
 package app.olauncher.ui
 
-import android.Manifest
-import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
-import android.provider.CalendarContract
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
-import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
 import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.helper.getColorFromAttr
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.util.Calendar
-import java.util.TimeZone
 import java.util.Date
 import java.util.concurrent.Executors
 import kotlin.math.abs
@@ -82,77 +76,31 @@ internal object WeatherRepository {
     }
     fun fetch(city: WeatherCity): JSONObject =
         get("https://api.open-meteo.com/v1/forecast?latitude="+city.lat+"&longitude="+city.lon+
-            "&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&timezone=auto&forecast_days=1")
-    fun label(c: Context, json: JSONObject): String {
+            "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_min,temperature_2m_max&timezone=auto&forecast_days=1")
+    fun display(context: Context, json: JSONObject): WeatherDisplay {
         val current = json.getJSONObject("current")
-        val temp = current.getDouble("temperature_2m").roundToInt()
-        val condition = when(current.getInt("weather_code")) {
-            0 -> R.string.tl_clear
-            1,2 -> R.string.tl_partly
-            3 -> R.string.tl_cloud
-            45,48 -> R.string.tl_fog
-            in 51..57 -> R.string.tl_drizzle
-            in 61..67, in 80..82 -> R.string.tl_rain
-            in 71..77,85,86 -> R.string.tl_snow
-            in 95..99 -> R.string.tl_storm
-            else -> R.string.tl_unknown
+        val condition = WeatherCondition.fromCode(current.getInt("weather_code"), current.optInt("is_day", 1) == 1)
+        val text = buildString {
+            append(context.getString(R.string.tl_temperature, current.getDouble("temperature_2m").roundToInt()))
+            if (ExtrasStore.minMax(context)) {
+                val daily = json.optJSONObject("daily")
+                val low = daily?.optJSONArray("temperature_2m_min")?.optDouble(0)
+                val high = daily?.optJSONArray("temperature_2m_max")?.optDouble(0)
+                if (low != null && high != null && low.isFinite() && high.isFinite()) {
+                    appendLine()
+                    append(context.getString(R.string.tl_minmax_values, low.roundToInt(), high.roundToInt()))
+                }
+            }
+            if (System.currentTimeMillis() - ExtrasStore.weatherAt(context) > 60 * 60 * 1000L) {
+                appendLine()
+                append(context.getString(R.string.tl_cached))
+            }
         }
-        var result = "$temp°C · "+c.getString(condition)
-        if (ExtrasStore.minMax(c)) {
-            val daily=json.optJSONObject("daily")
-            val min=daily?.optJSONArray("temperature_2m_min")?.optDouble(0)
-            val max=daily?.optJSONArray("temperature_2m_max")?.optDouble(0)
-            if (min != null && max != null && min.isFinite() && max.isFinite()) result += "\n"+min.roundToInt()+"° / "+max.roundToInt()+"°"
-        }
-        if (System.currentTimeMillis()-ExtrasStore.weatherAt(c)>60*60*1000L) result += "\n"+c.getString(R.string.tl_cached)
-        return result
+        return WeatherDisplay(text, condition)
     }
 }
 
-internal data class DayEvent(val id: Long,val begin: Long,val end: Long,val title: String,val allDay: Boolean) {
-    fun ongoing(now: Long) = !allDay && begin <= now && end > now
-}
-internal object CalendarRepository {
-    fun permitted(c: Context) = ContextCompat.checkSelfPermission(c,Manifest.permission.READ_CALENDAR)==PackageManager.PERMISSION_GRANTED
-    fun today(c: Context): List<DayEvent> {
-        if (!permitted(c)) return emptyList()
-        val local = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY,0);set(Calendar.MINUTE,0);set(Calendar.SECOND,0);set(Calendar.MILLISECOND,0)
-        }
-        val start = local.timeInMillis
-        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear();set(local.get(Calendar.YEAR),local.get(Calendar.MONTH),local.get(Calendar.DAY_OF_MONTH))
-        }
-        val utcStart=utc.timeInMillis
-        utc.add(Calendar.DAY_OF_MONTH,1)
-        val utcEnd=utc.timeInMillis
-        local.add(Calendar.DAY_OF_MONTH,1)
-        val end=local.timeInMillis
-        val uri=CalendarContract.Instances.CONTENT_URI.buildUpon().apply {
-            ContentUris.appendId(this,minOf(start,utcStart))
-            ContentUris.appendId(this,maxOf(end,utcEnd))
-        }.build()
-        val columns=arrayOf("event_id","begin","end","title","allDay","eventStatus")
-        val now=System.currentTimeMillis()
-        val events=mutableListOf<DayEvent>()
-        c.contentResolver.query(uri,columns,"visible=1",null,"begin ASC")?.use { cursor ->
-            while(cursor.moveToNext()) {
-                if (!cursor.isNull(5) && cursor.getInt(5)==CalendarContract.Events.STATUS_CANCELED) continue
-                val b=cursor.getLong(1);val e=cursor.getLong(2);val all=cursor.getInt(4)!=0
-                val include=if(all) b<utcEnd && e>utcStart else b<end && e>start && e>now
-                if(include) events.add(DayEvent(cursor.getLong(0),b,e,cursor.getString(3)?.takeIf{it.isNotBlank()}?:c.getString(R.string.tl_untitled),all))
-            }
-        }
-        return events.distinctBy{it.id to it.begin}.sortedWith(compareBy<DayEvent>{if(it.ongoing(now))0 else if(it.allDay)1 else 2}.thenBy{it.begin})
-    }
-    fun open(c: Context,event: DayEvent) {
-        val uri=ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI,event.id)
-        try {
-            c.startActivity(Intent(Intent.ACTION_VIEW,uri).putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,event.begin)
-                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME,event.end))
-        } catch (_: Exception) { Toast.makeText(c,R.string.tl_open_error,Toast.LENGTH_SHORT).show() }
-    }
-}
+internal data class WeatherDisplay(val text: String, val condition: WeatherCondition)
 
 internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: Prefs) {
     private val context=b.root.context
@@ -164,6 +112,8 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     private var busy=false
     private var lastAttempt=0L
     private var events=emptyList<DayEvent>()
+    private var calendarLoaded = false
+    private var calendarFailed = false
     private var index=0
     private var x=0f
     private var y=0f
@@ -178,6 +128,9 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         }
     }
     init {
+        TextViewCompat.setCompoundDrawableTintList(
+            b.tlWeather, ColorStateList.valueOf(context.getColorFromAttr(R.attr.primaryColor))
+        )
         b.root.addOnLayoutChangeListener(layoutListener)
         b.dateTimeLayout.addOnLayoutChangeListener(layoutListener)
         b.tvScreenTime.addOnLayoutChangeListener(layoutListener)
@@ -185,6 +138,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         b.tlCalendar.addOnLayoutChangeListener(layoutListener)
         b.tlCalendar.setOnClickListener { events.getOrNull(index)?.let { CalendarRepository.open(context,it) } }
         b.tlCalendar.setOnTouchListener { v,event ->
+            if (events.isEmpty()) return@setOnTouchListener false
             when(event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { x=event.x;y=event.y;true }
                 MotionEvent.ACTION_UP -> {
@@ -202,6 +156,8 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     fun start() {
         if(active)return
         active=true;generation++;lastAttempt=0L;events=emptyList();index=0
+        calendarLoaded = false
+        calendarFailed = false
         showWeather();renderEvent()
         handler.post(tick)
     }
@@ -224,9 +180,17 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         val due=city!=null && now-ExtrasStore.weatherAt(appContext)>=30*60*1000L && now-lastAttempt>=5*60*1000L
         if(due)lastAttempt=now
         executor.execute {
-            val next=if(ExtrasStore.calendar(appContext))runCatching{CalendarRepository.today(appContext)}.getOrDefault(emptyList())else emptyList()
+            val calendarResult = runCatching {
+                if (ExtrasStore.calendar(appContext) && CalendarRepository.permitted(appContext))
+                    CalendarRepository.today(appContext, now)
+                else
+                    emptyList()
+            }
             handler.post {
                 if(active && token==generation) {
+                    calendarLoaded = true
+                    calendarFailed = calendarResult.isFailure
+                    val next = calendarResult.getOrDefault(emptyList())
                     val current=events.getOrNull(index)
                     val newlyOngoing=next.firstOrNull{it.ongoing(now)&&events.none{old->old.id==it.id&&old.begin==it.begin&&old.ongoing(now-30_000L)}}
                     events=next
@@ -241,16 +205,19 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
                     renderEvent()
                 }
             }
-            if(due && city!=null)runCatching{WeatherRepository.fetch(city)}.onSuccess{ExtrasStore.saveWeather(appContext,city,it)}
+            if (due) runCatching { WeatherRepository.fetch(city) }.onSuccess { ExtrasStore.saveWeather(appContext, city, it) }
             handler.post { if(active&&token==generation){busy=false;showWeather()} }
         }
     }
     private fun showWeather() {
-        val data=if(ExtrasStore.city(context)!=null)ExtrasStore.weather(context)else null
-        val label=data?.let{runCatching{WeatherRepository.label(context,it)}.getOrNull()}
-        b.tlWeather.text=label.orEmpty()
-        b.tlWeather.contentDescription=label?.let{it+". "+context.getString(R.string.tl_source)}
-        b.tlWeather.visibility=if(label==null)View.GONE else View.VISIBLE
+        val data = if (ExtrasStore.city(context) != null) ExtrasStore.weather(context) else null
+        val display = data?.let { runCatching { WeatherRepository.display(context, it) }.getOrNull() }
+        b.tlWeather.apply {
+            text = display?.text.orEmpty()
+            setCompoundDrawablesRelativeWithIntrinsicBounds(display?.condition?.icon ?: 0, 0, 0, 0)
+            contentDescription = display?.let { context.getString(it.condition.description) + ". " + it.text }
+            visibility = if (display == null) View.GONE else View.VISIBLE
+        }
         position()
     }
     private fun advance(step:Int) {
@@ -260,12 +227,26 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         renderEvent()
     }
     private fun renderEvent() {
-        val event=events.getOrNull(index)
-        b.tlCalendar.visibility=if(event==null)View.GONE else View.VISIBLE
-        b.tlCalendar.text=event?.let{
-            val time=if(it.allDay)context.getString(R.string.tl_all_day)else DateFormat.getTimeFormat(context).format(Date(it.begin))
-            "$time - "+it.title
-        }.orEmpty()
+        val enabled = ExtrasStore.calendar(context)
+        val permitted = enabled && CalendarRepository.permitted(context)
+        val event = if (permitted) events.getOrNull(index) else null
+        b.tlCalendar.apply {
+            visibility = if (enabled) View.VISIBLE else View.GONE
+            isClickable = event != null
+            isFocusable = event != null
+            text = when {
+                !enabled -> null
+                !permitted -> context.getString(R.string.tl_calendar_access_needed)
+                !calendarLoaded -> context.getString(R.string.tl_calendar_loading)
+                calendarFailed -> context.getString(R.string.tl_calendar_unavailable)
+                event == null -> context.getString(R.string.tl_no_events)
+                else -> {
+                    val time = if (event.allDay) context.getString(R.string.tl_all_day)
+                    else DateFormat.getTimeFormat(context).format(Date(event.begin))
+                    context.getString(R.string.tl_event_with_time, time, event.title)
+                }
+            }
+        }
         position()
     }
     private fun position() {

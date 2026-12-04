@@ -14,10 +14,6 @@
     <string name="white">Fehér</string>
     <string name="change_default_launcher">Alapértelmezett indító módosítása</string>
     <string name="privacy">Adatvédelem</string>
-    <string name="share">Megosztás</string>
-    <string name="share_now">Megosztás most</string>
-    <string name="rate">Értékelés</string>
-    <string name="rate_now">Értékelés most</string>
     <string name="follow">Követés</string>
     <string name="email">E-mail</string>
     <string name="donate">Adományozás</string>
@@ -53,41 +49,24 @@
     <string name="system_default">Rendszer</string>
     <string name="dark">Sötét</string>
     <string name="light">Világos</string>
-    <string name="welcome_to_olauncher_settings">Üdvözöljük a beállításokban!
-        \n\nNe feledje, ha bármilyen kérdése van, az „Rólunk” oldalunk tartalmazza a választ.</string>
-    <string name="rate_us_message">Üdv, ezt az üzenetet nem fogja újra látni.\n\nHa hasznosnak találja az Olauncher-t, kérjük, hagyjon nekünk 5 csillagos értékelést! Ez nagyon sokat jelentene nekünk. Köszönjük!</string>
-    <string name="share_message">Szükségünk van a segítségére! Úgy gondoljuk, mindenkinek tudnia kellene az Olauncher-ről és előnyeiről, de egyedül nem tudjuk elérni.\n\nMegosztaná az Olauncher-t barátaival, családjával és követőivel? Köszönjük a támogatását! ❤</string>
     <!--        \n\nHa van egy kis ideje, kérjük, ossza meg másokkal is az Olauncher-t. Az Olauncher-nek szüksége van emberekre. De ami még fontosabb, az embereknek szüksége van az Olauncher-re..</string>-->
-    <string name="keyboard_message">Üdvözöljük! A billentyűzet a leggyorsabb módja az alkalmazások megtalálásához és elindításához az Olauncherben. Megkérhetjük, hogy hagyja bekapcsolva még néhány napig, és utána döntsön?
-        \n\nA választás mindig az Öné.</string>
     <string name="digital_wellbeing_message">Ha időkorlátokat szeretne beállítani bizonyos alkalmazásokhoz, az Android Digital Wellbeing funkciója segíthet ebben.
         \n\nKeresse meg a Digitális jólét elemet a telefon beállításai között, és engedélyezze.</string>
     <string name="app_usage_message">A képernyőidő megjelenítéséhez/elrejtéséhez a kezdőképernyőn engedélyezze vagy tagadja meg az alkalmazás használati engedélyét.
         \n\nMegjegyzés: Nem gyűjtünk alkalmazás-használati adatokat. Minden az Ön eszközén kerül feldolgozásra.</string>
-    <string name="pro_message">Az Olauncher-nek van egy pro verziója is, amely Pro Launcher néven ismert. További funkciókat kínál, mint például időjárás, widgetek, betűtípusok, mappák, AMOLED háttérképek stb.
-        \n\nEz a legjobb módja annak, hogy támogassa az Olauncher fejlesztőit. Tekintse meg őket!</string>
-    <string name="wallpaper_message">Az Olauncher minden nap gyönyörű, új háttérképeket kínál, amelyekkel frissen tarthatja kezdőképernyőjét, ingyen!
-        \n\nSzeretné kipróbálni?</string>
-    <string name="accessibility_service_description">A kisegítő lehetőségek engedélye szükséges a dupla koppintás a lezáráshoz mozdulat engedélyezéséhez. Az Olauncher által ezen a szolgáltatáson keresztül megszerzett adatok nem hagyják el a készüléket.</string>
-    <string name="support_olauncher_for_free">Támogasson minket ingyenesen az Amazon affiliate linkünk használatával.</string>
-    <string name="support_olauncher_message">Minden alkalommal, amikor vásárol valamit a linkünket használva, egy kis jutalékot kapunk. Kérjük, mentse el a linket, és használja fel, amikor csak online vásárol.
-        \n\nKöszönjük!</string>
+    <string name="accessibility_service_description">A kisegítő lehetőségek engedélye szükséges a dupla koppintás a lezáráshoz mozdulat engedélyezéséhez. Az Tlauncher által ezen a szolgáltatáson keresztül megszerzett adatok nem hagyják el a készüléket.</string>
     <string name="open">Link megnyitása</string>
     <string name="copy">Másolás</string>
     <string name="close">Bezárás</string>
     <string name="not_now">Később</string>
-    <string name="public_roadmap">Olauncher nyilvános ütemterv</string>
-    <string name="roadmap">Ütemterv</string>
     <string name="date">Dátum</string>
     <string name="date_only">Csak dátum</string>
     <string name="bottom_on">Alsó: Be</string>
     <string name="bottom_off">Alsó: Ki</string>
     <string name="please_set_olauncher_as_default_first">Kérjük, először állítsa be az Olauncher-t alapértelmezettként</string>
-    <string name="affiliate">Affiliate</string>
     <string name="tip_start_typing_for_rename">Tipp: Kezdjen el gépelni az alkalmazás ÁTNEVEZÉSE opcióhoz</string>
-    <string name="hidden_apps_message">Megjegyzés: A rejtett alkalmazások megtalálásához érintse meg az \"Olauncher\" elemet ennek a beállítás oldalnak a tetején.\n\nTöbb részlet elérhető a Névjegy oldalon.</string>
     <string name="accessibility_permission">Kisegítő lehetőségek engedély</string>
-    <string name="accessibility_disclosure">Az Olauncher csak egy funkcióhoz használja az Accessibility Service API-t: Dupla koppintás a lezáráshoz. Ennek segítségével az Olauncher lezárja a képernyőt, ha duplán koppint a kezdőképernyőn.\n\nA szolgáltatás csak az Olauncheren belüli koppintásokat látja, és csak a képernyő lezárására használja őket. Nem nézi a többi alkalmazást, sem azt, amit begépel.\n\nSemmilyen adatot nem gyűjtünk, tárolunk vagy osztunk meg. Semmi sem hagyja el az eszközét.\n\nKoppintson az Elfogad gombra, majd kapcsolja be az Olaunchert az eszköz Kisegítő lehetőségek beállításaiban.</string>
+    <string name="accessibility_disclosure">Az Tlauncher csak egy funkcióhoz használja az Accessibility Service API-t: Dupla koppintás a lezáráshoz. Ennek segítségével az Tlauncher lezárja a képernyőt, ha duplán koppint a kezdőképernyőn.\n\nA szolgáltatás csak az Tlauncheren belüli koppintásokat látja, és csak a képernyő lezárására használja őket. Nem nézi a többi alkalmazást, sem azt, amit begépel.\n\nSemmilyen adatot nem gyűjtünk, tárolunk vagy osztunk meg. Semmi sem hagyja el az eszközét.\n\nKoppintson az Elfogad gombra, majd kapcsolja be az Tlaunchert az eszköz Kisegítő lehetőségek beállításaiban.</string>
     <string name="accept">Elfogad</string>
     <string name="permission">Engedély</string>
     <string name="double_tap_lock">Dupla koppintás a lezáráshoz</string>
@@ -127,8 +106,6 @@
     <string name="screen_time">Képernyőidő</string>
     <string name="learn_more">Tudjon meg többet</string>
     <string name="did_you_know">Tudta?</string>
-    <string name="leave_a_review">Hagyjon véleményt</string>
-    <string name="review_message">Az Olauncher ingyenes és mindig az is marad. Nincsenek benne hirdetések, nem gyűjt adatokat, és csökkenti a képernyőidőt, ami egészségesebb élethez vezet.\n\nReméljük, tetszeni fog. Mondja el, mit gondol.</string>
     <string name="alignment_changed">Az igazítás megváltozott ✅</string>
     <string name="home_screen">Kezdőképernyő</string>
     <string name="hey">Üdvözöljük!</string>

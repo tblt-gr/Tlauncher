@@ -14,10 +14,6 @@
     <string name="white">Blanco</string>
     <string name="change_default_launcher">Cambiar lanzador principal</string>
     <string name="privacy">Privacidad</string>
-    <string name="share">Compartir</string>
-    <string name="share_now">Compartir ya</string>
-    <string name="rate">Calificar</string>
-    <string name="rate_now">Calificar ya</string>
     <string name="follow">Seguir</string>
     <string name="email">Correo electrónico</string>
 
@@ -54,36 +50,23 @@
     <string name="system_default">Sistema</string>
     <string name="dark">Oscuro</string>
     <string name="light">Claro</string>
-    <string name="welcome_to_olauncher_settings">¡Bienvenido a la configuración!
-        \n\nRecuerda, si tienes alguna pregunta, nuestra página Acerca de tiene la respuesta.</string>
-    <string name="rate_us_message">Hola, no volverá a ver este mensaje.\n\nSi Olauncher le está resultando útil, ¿podría dejarnos una reseña de 5 estrellas? Significaría muchísimo para nosotros. ¡Gracias!</string>
-    <string name="share_message">¡Necesitamos su ayuda! Creemos que todos deberían conocer Olauncher y sus beneficios, pero no podemos hacerlo solos.\n\n¿Podría compartir Olauncher con sus amigos, familiares y seguidores? ¡Gracias por su apoyo! ❤</string>
-    <string name="keyboard_message">Hola, el teclado es la forma más rápida de encontrar y abrir aplicaciones en Olauncher. ¿Podemos pedirle que lo mantenga activado por unos días más y luego decida?\n\nLa decisión siempre es suya.</string>
     <string name="digital_wellbeing_message">Si desea establecer límites de tiempo para determinadas aplicaciones, la función Bienestar Digital de Android puede ayudarle a hacerlo.
         \n\nBusque Bienestar Digital en la configuración de su teléfono y habilítelo.</string>
     <string name="app_usage_message">Para mostrar/ocultar el tiempo de pantalla en la pantalla de inicio, permita o deniegue el permiso de uso de la aplicación.
         \n\nNota: No se recopilan datos de uso de la aplicación. Todo se procesa en su dispositivo.</string>
-    <string name="pro_message">Olauncher también tiene una versión pro llamada Pro Launcher. Tiene funciones adicionales como clima, widgets, fuentes, carpetas, fondos AMOLED, etc.\n\nTambién es la mejor manera de apoyar a los desarrolladores de Olauncher. ¡Échele un vistazo!</string>
-    <string name="wallpaper_message">Olauncher ofrece hermosos fondos de pantalla nuevos a diario. Dele un nuevo look a su pantalla de inicio cada día, ¡gratis!\n\n¿Quiere probarlo?</string>
-    <string name="accessibility_service_description">El permiso de accesibilidad es necesario para habilitar el gesto de doble toque para bloquear. Ningún dato obtenido por Olauncher a través de este servicio saldrá de su dispositivo.</string>
-    <string name="support_olauncher_for_free">Apoye Olauncher de forma gratuita utilizando nuestro enlace de afiliado de Amazon.</string>
-    <string name="support_olauncher_message">Cada vez que compre algo usando nuestro enlace, obtenemos una pequeña comisión. Por favor, guarde el enlace y úselo cada vez que compre en línea. ¡Gracias!</string>
+    <string name="accessibility_service_description">El permiso de accesibilidad es necesario para habilitar el gesto de doble toque para bloquear. Ningún dato obtenido por Tlauncher a través de este servicio saldrá de su dispositivo.</string>
     <string name="open">Abrir enlace</string>
     <string name="copy">Copiar</string>
     <string name="close">Cerrar</string>
     <string name="not_now">Ahora no</string>
-    <string name="public_roadmap">Hoja de ruta pública de Olauncher</string>
-    <string name="roadmap">Hoja de ruta</string>
     <string name="date">Fecha</string>
     <string name="date_only">Sólo fecha</string>
     <string name="bottom_on">Abajo: Sí</string>
     <string name="bottom_off">Abajo: No</string>
     <string name="please_set_olauncher_as_default_first">Por favor, primero configure Olauncher como su lanzador principal</string>
-    <string name="affiliate">Afiliado</string>
     <string name="tip_start_typing_for_rename">Consejo: Comience a escribir para poder RENOMBRAR la aplicación</string>
-    <string name="hidden_apps_message">Nota: Toque \'Olauncher\' en la parte superior de esta página de Configuración para encontrar sus aplicaciones ocultas.\n\nMás detalles disponibles en nuestra página Acerca de.</string>
     <string name="accessibility_permission">Permiso de accesibilidad</string>
-    <string name="accessibility_disclosure">Olauncher usa la Accessibility Service API solo para una función: Tocar dos veces para bloquear. Permite que Olauncher bloquee su pantalla cuando toca dos veces la pantalla de inicio.\n\nEl servicio solo ve los toques dentro de Olauncher y solo los usa para bloquear su pantalla. No mira otras aplicaciones ni nada de lo que escribe.\n\nNo se recopila, almacena ni comparte ningún dato. Nada sale de su dispositivo.\n\nToque Aceptar y, luego, active Olauncher en la configuración de Accesibilidad de su dispositivo.</string>
+    <string name="accessibility_disclosure">Tlauncher usa la Accessibility Service API solo para una función: Tocar dos veces para bloquear. Permite que Tlauncher bloquee su pantalla cuando toca dos veces la pantalla de inicio.\n\nEl servicio solo ve los toques dentro de Tlauncher y solo los usa para bloquear su pantalla. No mira otras aplicaciones ni nada de lo que escribe.\n\nNo se recopila, almacena ni comparte ningún dato. Nada sale de su dispositivo.\n\nToque Aceptar y, luego, active Tlauncher en la configuración de Accesibilidad de su dispositivo.</string>
     <string name="accept">Aceptar</string>
     <string name="permission">Permiso</string>
     <string name="double_tap_lock">Tocar dos veces para bloquear</string>
@@ -123,8 +106,6 @@
     <string name="learn_more">Más información</string>
     <string name="screen_time">Tiempo de pantalla</string>
     <string name="did_you_know">¿Lo sabía?</string>
-    <string name="leave_a_review">Dejar una reseña</string>
-    <string name="review_message">Olauncher es gratis y siempre lo será. No tiene anuncios, no recopila datos y reduce su tiempo de pantalla, lo que se traduce en una vida más saludable.\n\nEsperamos que lo disfrute. Cuéntenos qué le parece.</string>
     <string name="alignment_changed">Alineación cambiada ✅</string>
     <string name="home_screen">Pantalla de inicio</string>
     <string name="hey">Hola</string>
