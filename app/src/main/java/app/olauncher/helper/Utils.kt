@@ -611,8 +611,7 @@ fun Context.getColorFromAttr(
 }
 
 fun Context.shareApp() {
-    val message = getString(R.string.are_you_using_your_phone_or_is_your_phone_using_you) +
-            "\n" + Constants.URL_OLAUNCHER_PLAY_STORE
+    val message = getString(R.string.app_name) + "\n" + Constants.URL_OLAUNCHER_GITHUB
     val sendIntent: Intent = Intent().apply {
         action = Intent.ACTION_SEND
         putExtra(Intent.EXTRA_TEXT, message)
