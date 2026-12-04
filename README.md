@@ -1,3 +1,11 @@
+# Tlauncher
+
+An independent GPL-3.0 fork of [Olauncher](https://github.com/tanujnotes/Olauncher), originally developed by Tanuj and contributors. See LICENSE for the original license and copyright notices.
+
+## Development
+
+`master` preserves the initial upstream baseline; `develop` contains Tlauncher changes. Integrate upstream fixes selectively after review. Android package: `app.tlauncher` (debug: `app.tlauncher.debug`).
+
 ![Olauncher](https://repository-images.githubusercontent.com/278638069/db0acb80-661b-11eb-803e-926cae5dccb4)
 
 
