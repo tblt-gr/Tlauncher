@@ -177,7 +177,7 @@ internal class HomeExtras(private val b: FragmentHomeBinding) {
             b.weatherSlot.tlWeather, ColorStateList.valueOf(context.getColorFromAttr(R.attr.primaryColor))
         )
         with(b.weatherSlot) {
-            tlWeatherDetails.setTextSize(TypedValue.COMPLEX_UNIT_PX, tlWeather.textSize * 0.6f)
+            tlWeatherDetails.setTextSize(TypedValue.COMPLEX_UNIT_PX, tlWeather.textSize * 0.67f)
         }
         with(b.calendarSlot) {
             tlCalendar.setTextSize(TypedValue.COMPLEX_UNIT_PX, tlCalendar.textSize * 0.82f)
