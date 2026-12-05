@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Filter
 import android.widget.Filterable
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -22,6 +23,8 @@ import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
+import app.olauncher.helper.dpToPx
+import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.showKeyboard
@@ -220,6 +223,15 @@ class AppDrawerAdapter(
 
     class ViewHolder(private val binding: AdapterAppDrawerBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private val profileDot by lazy {
+            val context = binding.root.context
+            AppCompatResources.getDrawable(context, R.drawable.ic_rounded)?.mutate()?.apply {
+                val size = 5.dpToPx()
+                setBounds(0, 0, size, size)
+                setTint(context.getColorFromAttr(R.attr.primaryColor))
+            }
+        }
+
         fun bind(
             flag: Int,
             appLabelGravity: Int,
@@ -233,19 +245,26 @@ class AppDrawerAdapter(
         ) = with(binding) {
             appHideLayout.visibility = View.GONE
             renameLayout.visibility = View.GONE
-            appTitle.visibility = View.VISIBLE
+            appLabelRow.visibility = View.VISIBLE
 
             // Show indicators in title based on app type and state
             appTitle.text = buildString {
                 append(appModel.appLabel)
                 if (appModel.isNew) append(" ✦")
             }
-            appTitle.gravity = appLabelGravity or Gravity.CENTER_VERTICAL
-            otherProfileIndicator.isVisible = appModel.user != myUserHandle
+            appLabelRow.gravity = appLabelGravity or Gravity.CENTER_VERTICAL
+            val dot = if (appModel.user != myUserHandle) profileDot else null
+            val dotBeforeLabel = (appLabelGravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.START
+            appTitle.setCompoundDrawablesRelative(
+                if (dotBeforeLabel) dot else null,
+                null,
+                if (dotBeforeLabel) null else dot,
+                null,
+            )
 
-            appTitle.setOnClickListener { clickListener(appModel) }
+            appLabelRow.setOnClickListener { clickListener(appModel) }
 
-            appTitle.setOnLongClickListener {
+            appLabelRow.setOnLongClickListener {
                 if (appModel.appPackage.isNotEmpty()) {
                     appDelete.alpha = when (
                         appModel is AppModel.PinnedShortcut || !root.context.isSystemApp(appModel.appPackage, appModel.user)
@@ -261,7 +280,7 @@ class AppDrawerAdapter(
                         root.context.getString(R.string.adapter_show)
                     else
                         root.context.getString(R.string.adapter_hide)
-                    appTitle.visibility = View.INVISIBLE
+                    appLabelRow.visibility = View.INVISIBLE
                     appHide.alpha = when (appModel is AppModel.PinnedShortcut) {
                         true -> 0.5f
                         false -> 1.0f
@@ -286,7 +305,7 @@ class AppDrawerAdapter(
                 }
             }
             etAppRename.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
-                appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
+                appLabelRow.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
             }
             etAppRename.addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
@@ -334,11 +353,11 @@ class AppDrawerAdapter(
             appDelete.setOnClickListener { appDeleteListener(appModel) }
             appMenuClose.setOnClickListener {
                 appHideLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
+                appLabelRow.visibility = View.VISIBLE
             }
             appRenameClose.setOnClickListener {
                 renameLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
+                appLabelRow.visibility = View.VISIBLE
             }
             appHide.setOnClickListener { appHideListener(appModel, bindingAdapterPosition) }
         }
