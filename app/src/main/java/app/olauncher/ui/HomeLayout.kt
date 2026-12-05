@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.children
 import app.olauncher.R
 import kotlin.math.roundToInt
 
@@ -77,9 +78,22 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
             headerBottom = params.topMargin + params.height
         }
 
-        (apps.layoutParams as LayoutParams).topMargin = if (weatherVisible || calendarEnabled) {
+        val appsParams = apps.layoutParams as LayoutParams
+        appsParams.topMargin = if (weatherVisible || calendarEnabled) {
             (headerBottom + margin - apps.paddingTop).coerceAtLeast(0)
         } else 0
+        appsParams.bottomMargin = 0
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+
+        if (appsParams.topMargin > 0 && (apps.gravity and Gravity.VERTICAL_GRAVITY_MASK) == Gravity.CENTER_VERTICAL) {
+            // Balance the extra top inset wherever the shortcuts have room, keeping the original center.
+            val shortcutsHeight = apps.children.filter { it.visibility != GONE }.sumOf { slot ->
+                val slotParams = slot.layoutParams as LinearLayout.LayoutParams
+                slot.measuredHeight + slotParams.topMargin + slotParams.bottomMargin
+            }
+            val freeHeight = apps.measuredHeight - apps.paddingTop - apps.paddingBottom - shortcutsHeight
+            appsParams.bottomMargin = freeHeight.coerceIn(0, appsParams.topMargin)
+            if (appsParams.bottomMargin > 0) super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
     }
 }
