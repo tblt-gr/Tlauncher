@@ -3,6 +3,8 @@ package app.olauncher.ui
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -30,11 +32,14 @@ internal class TlauncherSettings(
     private var cityPicker: AlertDialog? = null
     private var calendarCheck: Job? = null
     private var calendarSources: AlertDialog? = null
+    private var calendarDisplayDialog: AlertDialog? = null
 
     init {
         binding.weatherCityRow.setOnClickListener { showCitySearch() }
         binding.weatherMinMax.setOnCheckedChangeListener { _, checked -> ExtrasStore.setMinMax(context, checked) }
         binding.calendarSourceRow.setOnClickListener { showCalendarSources() }
+        (binding.calendarDisplay.parent as View).setOnClickListener { showCalendarDisplay() }
+        (binding.calendarInterval.parent as View).setOnClickListener { showCalendarInterval() }
         binding.calendarEnabled.setOnClickListener {
             val checked = binding.calendarEnabled.isChecked
             if (checked && !ExtrasStore.canReadCalendar(context)) {
@@ -52,6 +57,7 @@ internal class TlauncherSettings(
         val city = ExtrasStore.city(context)
         binding.weatherCity.text = city?.label ?: context.getString(R.string.tl_off)
         binding.weatherMinMax.isChecked = ExtrasStore.minMax(context)
+        renderCalendarDisplay()
         val hasCalendarPermission = ExtrasStore.canReadCalendar(context)
         val calendarEnabled = ExtrasStore.calendar(context) && hasCalendarPermission
         binding.calendarEnabled.isChecked = calendarEnabled
@@ -78,6 +84,64 @@ internal class TlauncherSettings(
                     binding.calendarHint.setText(R.string.tl_calendar_unavailable)
                     binding.calendarHint.isVisible = true
                 }
+            }
+        }
+    }
+
+    private fun renderCalendarDisplay() {
+        val showAll = ExtrasStore.showAllEvents(context)
+        binding.calendarDisplay.setText(if (showAll) R.string.tl_calendar_all else R.string.tl_calendar_rotate)
+        (binding.calendarInterval.parent as View).isVisible = !showAll
+        binding.calendarInterval.text = context.getString(
+            R.string.tl_calendar_seconds, ExtrasStore.calendarRotationSeconds(context)
+        )
+    }
+
+    private fun showCalendarDisplay() {
+        val modes = arrayOf(context.getString(R.string.tl_calendar_rotate), context.getString(R.string.tl_calendar_all))
+        calendarDisplayDialog?.dismiss()
+        calendarDisplayDialog = AlertDialog.Builder(context)
+            .setTitle(R.string.tl_calendar_display)
+            .setSingleChoiceItems(modes, if (ExtrasStore.showAllEvents(context)) 1 else 0) { dialog, selected ->
+                ExtrasStore.setShowAllEvents(context, selected == 1)
+                renderCalendarDisplay()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showCalendarInterval() {
+        val container = LinearLayout(context).apply { setPadding(24.dpToPx(), 0, 24.dpToPx(), 0) }
+        val input = EditText(context).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            isSingleLine = true
+            setText(ExtrasStore.calendarRotationSeconds(context).toString())
+            selectAll()
+        }
+        container.addView(input, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        calendarDisplayDialog?.dismiss()
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.tl_calendar_interval)
+            .setView(container)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        calendarDisplayDialog = dialog
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val seconds = input.text.toString().toIntOrNull()
+            if (seconds == null || seconds !in CALENDAR_ROTATION_SECONDS) {
+                input.error = context.getString(
+                    R.string.tl_calendar_interval_error,
+                    CALENDAR_ROTATION_SECONDS.first,
+                    CALENDAR_ROTATION_SECONDS.last,
+                )
+            } else {
+                ExtrasStore.setCalendarRotationSeconds(context, seconds)
+                renderCalendarDisplay()
+                dialog.dismiss()
             }
         }
     }
@@ -202,6 +266,7 @@ internal class TlauncherSettings(
     fun close() {
         calendarCheck?.cancel()
         calendarSources?.dismiss()
+        calendarDisplayDialog?.dismiss()
         cityPicker?.dismiss()
         citySearch?.dismiss()
     }

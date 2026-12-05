@@ -18,7 +18,6 @@
     <string name="donate">תרומה</string>
     <string name="swipe_up_for_apps">1. החלקה כלפי מעלה תפתח את הרשימה של כל היישומים\n2. לפתיחת הגדרות מסך הבית יש ללחוץ לחיצה ארוכה מכל מקום על גבי המסך.</string>
     <string name="apps_on_home_screen">יישומים במסך הבית</string>
-    <string name="daily_wallpaper_update">רקע חדש בכל יום</string>
     <string name="left">ימין</string>
     <string name="right">שמאל</string>
     <string name="center">מרכז</string>
@@ -88,7 +87,6 @@
     <string name="swipe_right_app_enabled">פתיחת היישום בהחלקה ימינה מופעלת</string>
     <string name="swipe_left_app_disabled">פתיחת היישום בהחלקה שמאלה כבויה</string>
     <string name="swipe_right_app_disabled">פתיחת היישום בהחלקה ימינה כבויה</string>
-    <string name="your_wallpaper_will_update_shortly">הרקע שלך תכף יתעדכן</string>
     <string name="olauncher_is_not_default_launcher">יישום Olauncher לא מוגדר בתור ברירת מחדל.\nייתכן שעדכון הרקע היומי לא יצליח.</string>
     <string name="long_press_to_enable">לחיצה ארוכה להפעלה</string>
     <string name="no_hidden_apps">אין יישומים מוסתרים</string>

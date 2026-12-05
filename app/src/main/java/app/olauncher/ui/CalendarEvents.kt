@@ -15,6 +15,10 @@ import java.util.Calendar
 import java.util.TimeZone
 
 internal const val CALENDAR_POLL_INTERVAL = 30_000L
+internal const val DEFAULT_CALENDAR_ROTATION_SECONDS = 30
+internal val CALENDAR_ROTATION_SECONDS = 1..3600
+
+internal fun nextCalendarIndex(index: Int, step: Int, size: Int) = (index + step).mod(size)
 
 internal data class DayEvent(
     val id: Long,
@@ -152,7 +156,6 @@ internal fun List<DayEvent>.calendarEventIndex(
     previousIndex: Int,
     now: Long,
     lastRefresh: Long,
-    lastChange: Long,
 ): Int {
     if (isEmpty()) return 0
     val added = indexOfFirst { event -> previous.none { event.sameOccurrenceAs(it) } }
@@ -162,7 +165,6 @@ internal fun List<DayEvent>.calendarEventIndex(
         added >= 0 -> added
         started >= 0 -> started
         retained < 0 -> 0
-        now - lastChange >= CALENDAR_POLL_INTERVAL -> (retained + 1) % size
         else -> retained
     }
 }

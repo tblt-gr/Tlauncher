@@ -5,5 +5,5 @@
 <li>Today's events from your visible Android calendars.</li>
 <li>Configurable gestures, text, alignment, and light or dark themes.</li>
 </ul>
-<p>Tlauncher includes no ads, trackers, or analytics. Calendar events and screen time stay on your device. Optional weather uses Open-Meteo, and optional daily wallpapers connect to GitHub and the image host.</p>
+<p>Tlauncher includes no ads, trackers, or analytics. Calendar events and screen time stay on your device. Optional weather uses Open-Meteo.</p>
 <p>The optional accessibility service handles the double-tap gesture to lock the screen. It does not retrieve the contents of other apps.</p>

@@ -20,7 +20,6 @@
     <string name="donate">Donner</string>
     <string name="swipe_up_for_apps">1. Balayez vers le haut pour toutes les applications.\n2. Appuyez longuement n\'importe où pour les paramètres.</string>
     <string name="apps_on_home_screen">Applications sur l\'écran d\'accueil</string>
-    <string name="daily_wallpaper_update">Nouveau fond d\'écran quotidien</string>
     <string name="left">Gauche</string>
     <string name="right">Droite</string>
     <string name="center">Centre</string>
@@ -94,7 +93,6 @@
     <string name="swipe_right_app_enabled">Balayage vers la droite activée</string>
     <string name="swipe_left_app_disabled">Balayage vers la gauche désactivé</string>
     <string name="swipe_right_app_disabled">Balayage vers la droite désactivé</string>
-    <string name="your_wallpaper_will_update_shortly">Votre fond d\'écran sera bientôt mis à jour.</string>
     <string name="olauncher_is_not_default_launcher">Olauncher n\'est pas le lanceur par défaut.\nLa mise à jour du fond d\'écran échouera.</string>
     <string name="long_press_to_enable">Appuyez longuement pour activer.</string>
     <string name="no_hidden_apps">Aucune application cachée</string>
@@ -154,7 +152,15 @@
     <string name="tl_home">Accueil</string>
     <string name="tl_home_apps">Raccourcis d’applications</string>
     <string name="tl_date_time">Date et heure</string>
-    <string name="tl_alignment">Alignement</string>
+    <string name="tl_home_app_alignment">Alignement des raccourcis</string>
+    <string name="tl_header_alignment">Alignement des infos</string>
+    <string name="tl_drawer_alignment">Alignement du tiroir</string>
+    <string name="tl_calendar_display">Affichage des événements</string>
+    <string name="tl_calendar_rotate">Un à la fois</string>
+    <string name="tl_calendar_all">Tous les événements</string>
+    <string name="tl_calendar_interval">Secondes par événement</string>
+    <string name="tl_calendar_seconds">%1$d s</string>
+    <string name="tl_calendar_interval_error">Saisis un nombre entre %1$d et %2$d.</string>
     <string name="tl_widgets_settings">Météo et calendrier</string>
     <string name="tl_weather_city">Ville météo</string>
     <string name="tl_apps">Applications</string>
@@ -172,6 +178,6 @@
     <string name="tl_calendar_snapshot">Pour actualiser cet agenda, choisis un nouvel export .ics.</string>
     <string name="tl_hidden_apps_empty">Aucune</string>
     <string name="tl_open_app_settings">Paramètres de l’application</string>
-    <string name="tl_privacy_notice">Tlauncher ne contient ni publicité, ni traceur, ni outil d’analyse. Aucun compte n’est requis. Les réglages, les événements du calendrier et le temps d’écran restent sur cet appareil.\n\nLa météo, si tu l’utilises, transmet ta recherche de ville ou les coordonnées de la ville choisie à Open-Meteo. Le fond d’écran quotidien se connecte à GitHub et à l’hébergeur de l’image, si tu l’actives. Les liens et les recherches web s’ouvrent dans le navigateur à ta demande.</string>
+    <string name="tl_privacy_notice">Tlauncher ne contient ni publicité, ni traceur, ni outil d’analyse. Aucun compte n’est requis. Les réglages, les événements du calendrier et le temps d’écran restent sur cet appareil.\n\nLa météo, si tu l’utilises, transmet ta recherche de ville ou les coordonnées de la ville choisie à Open-Meteo. Les liens et les recherches web s’ouvrent dans le navigateur à ta demande.</string>
     <string name="tl_hidden_apps_message">Retrouve les applications masquées dans Paramètres → Applications → Applications cachées.</string>
 </resources><!-- French -->

@@ -11,9 +11,11 @@ import app.olauncher.R
 import kotlin.math.roundToInt
 
 internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(context, attrs) {
-    private lateinit var dateTime: View
+    private lateinit var dateTime: LinearLayout
     private lateinit var screenTime: View
-    private lateinit var weather: TextView
+    private lateinit var weather: LinearLayout
+    private lateinit var temperature: TextView
+    private lateinit var weatherDetails: TextView
     private lateinit var calendar: View
     private lateinit var apps: LinearLayout
 
@@ -21,8 +23,10 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
         super.onFinishInflate()
         dateTime = findViewById(R.id.dateTimeLayout)
         screenTime = findViewById(R.id.tvScreenTime)
-        weather = findViewById(R.id.tlWeather)
-        calendar = findViewById(R.id.tlCalendar)
+        weather = findViewById(R.id.weatherSlot)
+        temperature = findViewById(R.id.tlWeather)
+        weatherDetails = findViewById(R.id.tlWeatherDetails)
+        calendar = findViewById(R.id.calendarSlot)
         apps = findViewById(R.id.homeAppsLayout)
     }
 
@@ -43,15 +47,19 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
         var headerBottom = maxOf(dateBottom, screenBottom)
         val weatherVisible = weather.visibility != GONE
         if (weatherVisible) {
-            val alignment = apps.gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+            val alignment = dateTime.gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
             val centered = alignment == Gravity.CENTER_HORIZONTAL
             val params = weather.layoutParams as LayoutParams
             params.topMargin = (if (centered) headerBottom else screenBottom) + (4 * density).roundToInt()
-            params.gravity = Gravity.TOP or (if (alignment == Gravity.END) Gravity.START else Gravity.END)
+            val side = if (alignment == Gravity.END) Gravity.START else Gravity.END
+            params.gravity = Gravity.TOP or side
+            weather.gravity = side
+            weatherDetails.gravity = side
             val width = (MeasureSpec.getSize(widthMeasureSpec) - params.marginStart - params.marginEnd)
                 .coerceAtLeast(0)
             val maxWidth = if (centered) width else width / 2
-            if (weather.maxWidth != maxWidth) weather.maxWidth = maxWidth
+            if (temperature.maxWidth != maxWidth) temperature.maxWidth = maxWidth
+            if (weatherDetails.maxWidth != maxWidth) weatherDetails.maxWidth = maxWidth
             headerBottom = maxOf(headerBottom, measureBottom(weather))
         }
 

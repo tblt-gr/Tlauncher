@@ -48,7 +48,6 @@
     <string name="donate">Donate</string>
     <string name="swipe_up_for_apps">1. Swipe up for all apps\n2. Long press anywhere for settings</string>
     <string name="apps_on_home_screen">Apps on home screen</string>
-    <string name="daily_wallpaper_update">Daily new wallpaper</string>
     <string name="left">Left</string>
     <string name="right">Right</string>
     <string name="center">Center</string>
@@ -125,7 +124,6 @@
     <string name="swipe_right_app_enabled">Swipe right app enabled</string>
     <string name="swipe_left_app_disabled">Swipe left app disabled</string>
     <string name="swipe_right_app_disabled">Swipe right app disabled</string>
-    <string name="your_wallpaper_will_update_shortly">Your wallpaper will update shortly</string>
     <string name="olauncher_is_not_default_launcher">Olauncher is not default. Wallpaper update will fail.</string>
     <string name="long_press_to_enable">Long press to enable</string>
     <string name="no_hidden_apps">No hidden apps</string>
@@ -183,7 +181,15 @@
     <string name="tl_home">Home</string>
     <string name="tl_home_apps">App shortcuts</string>
     <string name="tl_date_time">Date and time</string>
-    <string name="tl_alignment">Alignment</string>
+    <string name="tl_home_app_alignment">Shortcut alignment</string>
+    <string name="tl_header_alignment">Header alignment</string>
+    <string name="tl_drawer_alignment">App drawer alignment</string>
+    <string name="tl_calendar_display">Event display</string>
+    <string name="tl_calendar_rotate">One at a time</string>
+    <string name="tl_calendar_all">All events</string>
+    <string name="tl_calendar_interval">Seconds per event</string>
+    <string name="tl_calendar_seconds">%1$d s</string>
+    <string name="tl_calendar_interval_error">Enter a number from %1$d to %2$d.</string>
     <string name="tl_widgets_settings">Weather and calendar</string>
     <string name="tl_weather_city">Weather location</string>
     <string name="tl_apps">Apps</string>
@@ -204,6 +210,6 @@
     <string name="tl_temperature">%1$d °C</string>
     <string name="tl_minmax_values">%1$d° / %2$d°</string>
     <string name="tl_event_with_time">%1$s · %2$s</string>
-    <string name="tl_privacy_notice">Tlauncher has no ads, trackers, analytics, or account. Your settings, calendar events, and screen time stay on your device.\n\nOptional weather sends your city search or the selected city’s coordinates to Open-Meteo. Optional daily wallpaper connects to GitHub and the image host. Links and web searches open in your browser when you tap them.</string>
+    <string name="tl_privacy_notice">Tlauncher has no ads, trackers, analytics, or account. Your settings, calendar events, and screen time stay on your device.\n\nOptional weather sends your city search or the selected city’s coordinates to Open-Meteo. Links and web searches open in your browser when you tap them.</string>
     <string name="tl_hidden_apps_message">Find hidden apps in Settings → Apps → Hidden apps.</string>
 </resources>

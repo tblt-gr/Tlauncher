@@ -5,6 +5,7 @@ import android.content.pm.LauncherApps
 import android.os.UserHandle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -208,7 +209,7 @@ class AppDrawerAdapter(
             toggleListener: () -> Unit,
             settingsListener: () -> Unit,
         ) = with(binding) {
-            privateSpaceTitle.gravity = appLabelGravity
+            privateSpaceTitle.gravity = appLabelGravity or Gravity.CENTER_VERTICAL
             privateSpaceTitle.setOnClickListener { toggleListener() }
             privateSpaceTitle.setOnLongClickListener {
                 settingsListener()
@@ -239,7 +240,7 @@ class AppDrawerAdapter(
                 append(appModel.appLabel)
                 if (appModel.isNew) append(" ✦")
             }
-            appTitle.gravity = appLabelGravity
+            appTitle.gravity = appLabelGravity or Gravity.CENTER_VERTICAL
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
 
             appTitle.setOnClickListener { clickListener(appModel) }

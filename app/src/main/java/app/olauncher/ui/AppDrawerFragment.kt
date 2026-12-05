@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.text.Spannable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -92,7 +93,7 @@ class AppDrawerFragment : BaseFragment() {
             binding.search.queryHint = "Please select an app"
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
-            searchTextView?.gravity = prefs.appLabelAlignment
+            searchTextView?.gravity = prefs.appLabelAlignment or Gravity.CENTER_VERTICAL
         } catch (e: Exception) {
             e.printStackTrace()
         }

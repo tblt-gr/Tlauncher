@@ -17,8 +17,8 @@ android {
         applicationId "app.tlauncher"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 7
-        versionName "0.2.5"
+        versionCode 8
+        versionName "0.2.6"
 
         resourceConfigurations += ["en", "ar", "cs", "da", "de", "el", "es-rES", "es-rUS", "fa", "fi", "fr", "iw", "hi", "hr", "hu", "in", "it", "ja", "ko", "nb", "nl", "pl", "pt-rBR", "ro", "ru-rRU", "sv", "th", "tr", "uk", "vi", "zh", "zh-rTW"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -62,8 +62,6 @@ dependencies {
     // Navigation
     implementation libs.navigation.fragment.ktx
 
-    // Work Manager
-    implementation libs.work.runtime.ktx
     implementation(libs.biweekly) {
         // Tlauncher only reads plain iCalendar files, without the jCal JSON API.
         exclude group: 'com.fasterxml.jackson.core'

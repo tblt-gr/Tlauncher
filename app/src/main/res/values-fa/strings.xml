@@ -26,7 +26,6 @@
     <string name="donate">حمایت مالی</string>
     <string name="swipe_up_for_apps">۱. برای همهٔ برنامه‌ها به بالا بکشید\n۲. برای تنظیمات هر جایی را طولانی فشار دهید</string>
     <string name="apps_on_home_screen">برنامه‌های صفحهٔ اصلی</string>
-    <string name="daily_wallpaper_update">تصویر زمینهٔ جدید روزانه</string>
     <string name="left">چپ</string>
     <string name="right">راست</string>
     <string name="center">وسط</string>
@@ -99,7 +98,6 @@
     <string name="swipe_right_app_enabled">برنامهٔ کشیدن به راست فعال شد</string>
     <string name="swipe_left_app_disabled">برنامهٔ کشیدن به چپ غیرفعال شد</string>
     <string name="swipe_right_app_disabled">برنامهٔ کشیدن به راست غیرفعال شد</string>
-    <string name="your_wallpaper_will_update_shortly">تصویر زمینهٔ شما به‌زودی به‌روزرسانی خواهد شد</string>
     <string name="olauncher_is_not_default_launcher">برنامهٔ Olauncher پیش‌فرض نیست. به‌روزرسانی تصویر زمینه با شکست مواجه خواهد شد.</string>
     <string name="long_press_to_enable">لمس طولانی برای فعال‌سازی</string>
     <string name="no_hidden_apps">هیچ برنامهٔ پنهانی وجود ندارد</string>

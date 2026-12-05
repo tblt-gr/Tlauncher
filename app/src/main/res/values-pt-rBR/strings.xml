@@ -20,7 +20,6 @@
     <string name="donate">Doar</string>
     <string name="swipe_up_for_apps">1. Deslize para cima para ver todos os aplicativos\n2. Pressione e segure em qualquer lugar para acessar as configurações</string>
     <string name="apps_on_home_screen">Aplicativos na tela inicial</string>
-    <string name="daily_wallpaper_update">Novo papel de parede diariamente</string>
     <string name="left">Esquerda</string>
     <string name="right">Direita</string>
     <string name="center">Centro</string>
@@ -94,7 +93,6 @@
     <string name="swipe_right_app_enabled">Deslizar para a direita para abrir aplicativo ativado</string>
     <string name="swipe_left_app_disabled">Deslizar para a esquerda para abrir aplicativo desativado</string>
     <string name="swipe_right_app_disabled">Deslizar para a direita para abrir aplicativo desativado</string>
-    <string name="your_wallpaper_will_update_shortly">Seu papel de parede será atualizado em breve</string>
     <string name="olauncher_is_not_default_launcher">O Olauncher não é o launcher padrão. A atualização do papel de parede falhará.</string>
     <string name="long_press_to_enable">Pressione e segure para ativar</string>
     <string name="no_hidden_apps">Sem aplicativos ocultos</string>

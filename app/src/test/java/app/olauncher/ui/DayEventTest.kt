@@ -42,17 +42,24 @@ class DayEventTest {
         val added = DayEvent(2, 170, 190, "Added", false)
         val refreshed = listOf(existing, added)
 
-        assertEquals(1, refreshed.calendarEventIndex(listOf(existing), 0, 100, 90, 90))
+        assertEquals(1, refreshed.calendarEventIndex(listOf(existing), 0, 100, 90))
     }
 
     @Test
-    fun `calendar notifications keep the current event until the rotation is due`() {
+    fun `calendar notifications keep the current event even after the polling interval`() {
         val events = listOf(
             DayEvent(1, 500, 530, "First", false),
             DayEvent(2, 550, 580, "Second", false),
         )
 
-        assertEquals(1, events.calendarEventIndex(events, 1, 100, 90, 90))
-        assertEquals(0, events.calendarEventIndex(events, 1, 90 + CALENDAR_POLL_INTERVAL, 100, 90))
+        assertEquals(1, events.calendarEventIndex(events, 1, 100, 90))
+        assertEquals(1, events.calendarEventIndex(events, 1, 90 + CALENDAR_POLL_INTERVAL, 100))
+    }
+    @Test
+    fun `rotation wraps from either end of the list`() {
+        assertEquals(1, nextCalendarIndex(0, 1, 3))
+        assertEquals(0, nextCalendarIndex(2, 1, 3))
+        assertEquals(2, nextCalendarIndex(0, -1, 3))
+        assertEquals(0, nextCalendarIndex(0, 1, 1))
     }
 }

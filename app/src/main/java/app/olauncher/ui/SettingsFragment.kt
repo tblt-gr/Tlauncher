@@ -39,9 +39,7 @@ import app.olauncher.helper.createDialog
 import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hideStatusBar
 import app.olauncher.helper.isAccessServiceEnabled
-import app.olauncher.helper.isDarkThemeOn
 import app.olauncher.helper.isEinkDisplay
-import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isSystemAnimationsDisabled
 import app.olauncher.helper.isTablet
 import app.olauncher.helper.openAppInfo
@@ -132,7 +130,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateLockSettings()
         // Home button for recents feature disabled
         // populateHomeButtonRecents()
-        populateWallpaperText()
         populateAppThemeText()
         populateTextSize()
         populateBoldFont()
@@ -164,9 +161,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             // R.id.homeButtonRecents -> toggleHomeButtonRecents()
             R.id.autoShowKeyboard -> toggleKeyboardText()
             R.id.homeAppsNum -> showHomeAppsNumMenu(view)
-            R.id.dailyWallpaperUrl -> requireContext().openUrl(prefs.dailyWallpaperUrl)
-            R.id.dailyWallpaper -> toggleDailyWallpaperUpdate()
-            R.id.alignment -> showAlignmentMenu(view)
+            R.id.alignment, R.id.headerAlignment, R.id.drawerAlignment -> showAlignmentMenu(view)
             R.id.statusBar -> toggleStatusBar()
             R.id.dateTime -> showDateTimeMenu(view)
             R.id.appThemeText -> showAppThemeMenu(view, showSystem = false)
@@ -187,13 +182,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     override fun onLongClick(view: View): Boolean {
         when (view.id) {
-            R.id.alignment -> {
-                prefs.appLabelAlignment = prefs.homeAlignment
-                findNavController().navigate(R.id.action_settingsFragment_to_appListFragment)
-                requireContext().showToast(getString(R.string.alignment_changed))
-            }
-
-            R.id.dailyWallpaper -> removeWallpaper()
             R.id.appThemeText -> showAppThemeMenu(view, showSystem = true)
             R.id.swipeLeftApp -> toggleSwipeLeft()
             R.id.swipeRightApp -> toggleSwipeRight()
@@ -212,15 +200,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.hiddenAppsRow.setOnClickListener(this)
         binding.appInfo.setOnClickListener(this)
         binding.setLauncher.setOnClickListener(this)
-        binding.dailyWallpaperUrl.setOnClickListener(this)
         binding.github.setOnClickListener(this)
         binding.privacy.setOnClickListener(this)
 
         listOf(binding.homeAppsNum, binding.dateTime, binding.statusBar, binding.screenTimeOnOff,
+            binding.alignment, binding.headerAlignment, binding.drawerAlignment,
             binding.textSizeValue, binding.boldFont, binding.autoShowKeyboard).forEach { value ->
             (value.parent as View).setOnClickListener { onClick(value) }
         }
-        listOf(binding.alignment, binding.appThemeText, binding.dailyWallpaper, binding.swipeLeftApp,
+        listOf(binding.appThemeText, binding.swipeLeftApp,
             binding.swipeRightApp, binding.toggleLock).forEach { value ->
             (value.parent as View).apply {
                 setOnClickListener { onClick(value) }
@@ -268,17 +256,27 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         anchor.showPopupMenu(
             R.menu.alignment,
             configure = { menu ->
-                menu.findItem(R.id.alignmentBottom).setTitle(
-                    if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off
-                )
+                menu.findItem(R.id.alignmentBottom).apply {
+                    isVisible = anchor.id == R.id.alignment
+                    setTitle(if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off)
+                }
             }
         ) { item ->
-            when (item.itemId) {
-                R.id.alignmentLeft -> viewModel.updateHomeAlignment(Gravity.START)
-                R.id.alignmentCenter -> viewModel.updateHomeAlignment(Gravity.CENTER)
-                R.id.alignmentRight -> viewModel.updateHomeAlignment(Gravity.END)
-                R.id.alignmentBottom -> updateHomeBottomAlignment()
+            val gravity = when (item.itemId) {
+                R.id.alignmentLeft -> Gravity.START
+                R.id.alignmentCenter -> Gravity.CENTER_HORIZONTAL
+                R.id.alignmentRight -> Gravity.END
+                else -> {
+                    updateHomeBottomAlignment()
+                    return@showPopupMenu
+                }
             }
+            when (anchor.id) {
+                R.id.alignment -> viewModel.updateHomeAlignment(gravity)
+                R.id.headerAlignment -> prefs.headerAlignment = gravity
+                R.id.drawerAlignment -> prefs.appLabelAlignment = gravity
+            }
+            populateAlignment()
         }
     }
 
@@ -454,40 +452,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
-    private fun removeWallpaper() {
-        if (requireContext().isEinkDisplay()) {
-            prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
-            setPlainWallpaper(requireContext(), android.R.color.white)
-        } else {
-            prefs.appTheme = AppCompatDelegate.MODE_NIGHT_YES
-            setPlainWallpaper(requireContext(), android.R.color.black)
-        }
-        if (!prefs.dailyWallpaper) return
-        prefs.dailyWallpaper = false
-        populateWallpaperText()
-        viewModel.cancelWallpaperWorker()
-    }
-
-    private fun toggleDailyWallpaperUpdate() {
-        if (prefs.dailyWallpaper.not() && prefs.appTheme == AppCompatDelegate.MODE_NIGHT_YES && viewModel.isOlauncherDefault.value == false) {
-            requireContext().showToast(R.string.set_as_default_launcher_first)
-            return
-        }
-        prefs.dailyWallpaper = !prefs.dailyWallpaper
-        populateWallpaperText()
-        if (prefs.dailyWallpaper) {
-            viewModel.setWallpaperWorker()
-            showWallpaperToasts()
-        } else viewModel.cancelWallpaperWorker()
-    }
-
-    private fun showWallpaperToasts() {
-        if (isOlauncherDefault(requireContext()))
-            requireContext().showToast(getString(R.string.your_wallpaper_will_update_shortly))
-        else
-            requireContext().showToast(getString(R.string.olauncher_is_not_default_launcher), Toast.LENGTH_LONG)
-    }
-
     private fun updateHomeAppsNum(num: Int) {
         binding.homeAppsNum.text = num.toString()
         prefs.homeAppsNum = num
@@ -532,8 +496,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun updateTheme(appTheme: Int) {
         if (AppCompatDelegate.getDefaultNightMode() == appTheme) return
-        if (prefs.dailyWallpaper) applyTheme(appTheme)
-        else showThemeWallpaperDialog(appTheme)
+        showThemeWallpaperDialog(appTheme)
     }
 
     private fun applyTheme(appTheme: Int) {
@@ -542,7 +505,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         setAppTheme(appTheme)
     }
 
-    // Daily wallpaper off: keep the user's own wallpaper, or switch to a plain one matching the theme.
     // Closing the dialog (X or back) cancels the theme change.
     private fun showThemeWallpaperDialog(appTheme: Int) {
         val dark = when (appTheme) {
@@ -569,23 +531,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun setAppTheme(theme: Int) {
         if (AppCompatDelegate.getDefaultNightMode() == theme) return
-        if (prefs.dailyWallpaper) {
-            setPlainWallpaper(theme)
-            viewModel.setWallpaperWorker()
-        }
         requireActivity().recreate()
-    }
-
-    private fun setPlainWallpaper(appTheme: Int) {
-        when (appTheme) {
-            AppCompatDelegate.MODE_NIGHT_YES -> setPlainWallpaper(requireContext(), android.R.color.black)
-            AppCompatDelegate.MODE_NIGHT_NO -> setPlainWallpaper(requireContext(), android.R.color.white)
-            else -> {
-                if (requireContext().isDarkThemeOn())
-                    setPlainWallpaper(requireContext(), android.R.color.black)
-                else setPlainWallpaper(requireContext(), android.R.color.white)
-            }
-        }
     }
 
     private fun populateAppThemeText(appTheme: Int = prefs.appTheme) {
@@ -622,11 +568,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         else binding.autoShowKeyboard.text = getString(R.string.off)
     }
 
-    private fun populateWallpaperText() {
-        if (prefs.dailyWallpaper) binding.dailyWallpaper.text = getString(R.string.on)
-        else binding.dailyWallpaper.text = getString(R.string.off)
-    }
-
     private fun updateHomeBottomAlignment() {
         if (viewModel.isOlauncherDefault.value != true) {
             requireContext().showToast(getString(R.string.please_set_olauncher_as_default_first), Toast.LENGTH_LONG)
@@ -638,11 +579,14 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun populateAlignment() {
-        when (prefs.homeAlignment) {
-            Gravity.START -> binding.alignment.text = getString(R.string.left)
-            Gravity.CENTER -> binding.alignment.text = getString(R.string.center)
-            Gravity.END -> binding.alignment.text = getString(R.string.right)
+        fun label(gravity: Int) = when (gravity) {
+            Gravity.END -> R.string.right
+            Gravity.CENTER, Gravity.CENTER_HORIZONTAL -> R.string.center
+            else -> R.string.left
         }
+        binding.alignment.setText(label(prefs.homeAlignment))
+        binding.headerAlignment.setText(label(prefs.headerAlignment))
+        binding.drawerAlignment.setText(label(prefs.appLabelAlignment))
     }
 
     // Home button for recents feature disabled

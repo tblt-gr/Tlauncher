@@ -90,10 +90,22 @@
 
                 <TextView
                     style="@style/SettingsLabel"
-                    android:text="@string/tl_alignment" />
+                    android:text="@string/tl_home_app_alignment" />
 
                 <TextView
                     android:id="@+id/alignment"
+                    style="@style/SettingsValue"
+                    android:text="@string/left" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/tl_header_alignment" />
+
+                <TextView
+                    android:id="@+id/headerAlignment"
                     style="@style/SettingsValue"
                     android:text="@string/left" />
             </LinearLayout>
@@ -169,6 +181,28 @@
                     android:text="@string/tl_android_calendars" />
             </LinearLayout>
 
+            <LinearLayout style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/tl_calendar_display" />
+
+                <TextView
+                    android:id="@+id/calendarDisplay"
+                    style="@style/SettingsValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/tl_calendar_interval" />
+
+                <TextView
+                    android:id="@+id/calendarInterval"
+                    style="@style/SettingsValue" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/calendarHint"
                 style="@style/TextSmallLight"
@@ -220,23 +254,21 @@
                     android:text="@string/off" />
             </LinearLayout>
 
-            <LinearLayout
-                style="@style/SettingsRow">
-
-                <TextView
-                    style="@style/SettingsLabel"
-                    android:id="@+id/dailyWallpaperUrl"
-                    android:text="@string/daily_wallpaper_update" />
-
-                <TextView
-                    android:id="@+id/dailyWallpaper"
-                    style="@style/SettingsValue"
-                    android:text="@string/off" />
-            </LinearLayout>
-
             <TextView
                 style="@style/SettingsSectionTitle"
                 android:text="@string/tl_apps" />
+
+            <LinearLayout style="@style/SettingsRow">
+
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/tl_drawer_alignment" />
+
+                <TextView
+                    android:id="@+id/drawerAlignment"
+                    style="@style/SettingsValue"
+                    android:text="@string/center" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/hiddenAppsRow"

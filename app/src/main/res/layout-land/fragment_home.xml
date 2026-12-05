@@ -24,9 +24,10 @@
     <!-- Clock and calendar-->
     <LinearLayout
         android:id="@+id/dateTimeLayout"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:layout_marginTop="48dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
@@ -226,31 +227,11 @@
         android:text="@string/set_as_default_launcher_u"
         android:visibility="gone" />
 
-    <!-- Weather and calendar -->
-    <TextView
-        android:id="@+id/tlWeather"
-        android:drawablePadding="6dp"
-        style="@style/TextSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:visibility="gone" />
+    <include
+        android:id="@+id/weatherSlot"
+        layout="@layout/home_weather" />
 
-    <TextView
-        android:id="@+id/tlCalendar"
-        style="@style/TextSmall"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:minHeight="32dp"
-        android:gravity="center_vertical"
-        android:lines="1"
-        android:ellipsize="end"
-        android:clickable="true"
-        android:focusable="true"
-        android:visibility="gone" />
+    <include
+        android:id="@+id/calendarSlot"
+        layout="@layout/home_calendar" />
 </app.olauncher.ui.HomeLayout>

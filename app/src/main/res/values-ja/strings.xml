@@ -18,7 +18,6 @@
     <string name="cool">いいね！</string>
 
     <string name="tip_start_typing_for_rename">ヒント: 入力を開始するとアプリの名前変更オプションが表示されます</string>
-    <string name="your_wallpaper_will_update_shortly">壁紙は間もなく更新されます</string>
     <string name="olauncher_is_not_default_launcher">Olauncher はデフォルトのランチャーではありません。壁紙の更新は失敗します。</string>
     <string name="long_press_to_enable">長押しして有効にします</string>
     <string name="no_hidden_apps">非表示のアプリはありません</string>
@@ -63,7 +62,6 @@
     <string name="donate">寄付</string>
     <string name="swipe_up_for_apps">1. 上にスワイプしてすべてのアプリを表示します\n2. 設定を行うには任意の場所を長押しします</string>
     <string name="apps_on_home_screen">ホーム画面のアプリ</string>
-    <string name="daily_wallpaper_update">毎日新しい壁紙</string>
     <string name="left">左</string>
     <string name="right">右</string>
     <string name="center">中心</string>

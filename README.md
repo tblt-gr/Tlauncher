@@ -6,7 +6,7 @@ A minimal, ad-free Android launcher based on [Olauncher](https://github.com/tanu
 
 - Text-only home screen with up to 10 app shortcuts.
 - Current temperature and a weather icon. Set the city and the daily minimum/maximum display independently in settings.
-- Today's events from visible Android calendars, with a 30-second rotation and swipe navigation.
+- Today's events from an Android calendar or an iCalendar export. Rotate events with a configurable interval or scroll through all of them on one line.
 - Compact settings with dedicated weather and calendar controls.
 
 ### Fossify Calendar
@@ -20,7 +20,6 @@ For events in Fossify's private **Local calendar**, use **Export events to an .i
 Tlauncher has no ads, trackers, analytics, or account and disables Android cloud backup of its settings. Calendar access is read-only, and launcher settings, calendar events, and screen time stay on the device.
 
 - Optional weather sends the entered city search and its language, or the selected location's coordinates, to Open-Meteo.
-- Optional daily wallpaper connects to GitHub and the image host to download images.
 - External links and explicit web searches open in the user's browser.
 
 ## Download
