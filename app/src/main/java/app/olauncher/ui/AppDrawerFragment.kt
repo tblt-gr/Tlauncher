@@ -32,7 +32,6 @@ import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openSearch
 import app.olauncher.helper.openUrl
-import app.olauncher.helper.showKeyboard
 import app.olauncher.helper.showToast
 import app.olauncher.helper.uninstall
 
@@ -43,6 +42,13 @@ class AppDrawerFragment : BaseFragment() {
     private lateinit var linearLayoutManager: LinearLayoutManager
     private var searchTextView: TextView? = null
     private var cachedIsCjkKeyboard: Boolean? = null
+    private val showSearchKeyboard = Runnable {
+        val editor = searchTextView ?: return@Runnable
+        if (editor.hasFocus() && editor.hasWindowFocus()) {
+            editor.context.getSystemService(InputMethodManager::class.java)
+                .showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
 
     private var flag = Constants.FLAG_LAUNCH_APP
     private var canRename = false
@@ -210,7 +216,7 @@ class AppDrawerFragment : BaseFragment() {
                 if (newSet.isEmpty())
                     closeDrawer()
                 if (prefs.firstHide) {
-                    binding.search.hideKeyboard()
+                    hideKeyboard()
                     prefs.firstHide = false
                     viewModel.showDialog.postValue(Constants.Dialog.HIDDEN)
                     findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
@@ -312,7 +318,7 @@ class AppDrawerFragment : BaseFragment() {
             val name = binding.search.query.toString().trim()
             if (name.isEmpty()) {
                 requireContext().showToast(getString(R.string.type_a_new_app_name_first))
-                binding.search.showKeyboard()
+                showKeyboard()
                 return@setOnClickListener
             }
 
@@ -332,6 +338,18 @@ class AppDrawerFragment : BaseFragment() {
         }
     }
 
+    private fun showKeyboard(show: Boolean = true) {
+        val editor = searchTextView ?: return
+        if (!show || !editor.requestFocus()) return
+        editor.removeCallbacks(showSearchKeyboard)
+        editor.postDelayed(showSearchKeyboard, 100L)
+    }
+
+    private fun hideKeyboard() {
+        searchTextView?.removeCallbacks(showSearchKeyboard)
+        binding.search.hideKeyboard()
+    }
+
     private fun getRecyclerViewOnScrollListener(): RecyclerView.OnScrollListener {
         return object : RecyclerView.OnScrollListener() {
 
@@ -344,15 +362,15 @@ class AppDrawerFragment : BaseFragment() {
                     RecyclerView.SCROLL_STATE_DRAGGING -> {
                         onTop = !recyclerView.canScrollVertically(-1)
                         if (onTop)
-                            binding.search.hideKeyboard()
+                            hideKeyboard()
                     }
 
                     RecyclerView.SCROLL_STATE_IDLE -> {
                         if (!recyclerView.canScrollVertically(1))
-                            binding.search.hideKeyboard()
+                            hideKeyboard()
                         else if (!recyclerView.canScrollVertically(-1))
                             if (!onTop && isRemoving.not())
-                                binding.search.showKeyboard(prefs.autoShowKeyboard)
+                                showKeyboard(prefs.autoShowKeyboard)
                     }
                 }
             }
@@ -361,16 +379,21 @@ class AppDrawerFragment : BaseFragment() {
 
     // Pops only the drawer. A plain popBackStack() from a late overscroll frame could pop the
     // home screen too, leaving a drawer that auto-launch and back can't close (#766)
-    private fun closeDrawer() = findNavController().popBackStack(R.id.appListFragment, true)
+    private fun closeDrawer() {
+        val navController = findNavController()
+        if (navController.currentDestination?.id != R.id.appListFragment) return
+        hideKeyboard()
+        navController.popBackStack(R.id.appListFragment, true)
+    }
 
     override fun onStart() {
         super.onStart()
         cachedIsCjkKeyboard = null
-        binding.search.showKeyboard(prefs.autoShowKeyboard)
+        showKeyboard(prefs.autoShowKeyboard)
     }
 
     override fun onStop() {
-        binding.search.hideKeyboard()
+        hideKeyboard()
         super.onStop()
     }
 

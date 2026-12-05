@@ -56,9 +56,13 @@ internal class TlauncherSettings(
         val calendarEnabled = ExtrasStore.calendar(context) && hasCalendarPermission
         binding.calendarEnabled.isChecked = calendarEnabled
         calendarCheck?.cancel()
-        binding.calendarHint.setText(R.string.tl_calendar_access_needed)
-        binding.calendarHint.isVisible = !hasCalendarPermission
         val file = ExtrasStore.calendarFile(context)
+        binding.calendarHint.setText(when {
+            !hasCalendarPermission -> R.string.tl_calendar_access_needed
+            file != null -> R.string.tl_calendar_snapshot
+            else -> R.string.tl_calendar_fossify_local
+        })
+        binding.calendarHint.isVisible = !hasCalendarPermission || calendarEnabled
         binding.calendarSource.text = if (file == null) context.getString(R.string.tl_android_calendars)
         else ExtrasStore.calendarFileName(context) ?: context.getString(R.string.tl_calendar_file)
         val selected = ExtrasStore.selectedCalendar(context)

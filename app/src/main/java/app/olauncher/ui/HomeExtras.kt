@@ -350,9 +350,9 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
                 !permitted -> context.getString(R.string.tl_calendar_access_needed)
                 calendarFailed -> context.getString(R.string.tl_calendar_unavailable)
                 event == null -> null
+                event.allDay -> event.title
                 else -> {
-                    val time = if (event.allDay) context.getString(R.string.tl_all_day)
-                    else DateFormat.getTimeFormat(context).format(Date(event.begin))
+                    val time = DateFormat.getTimeFormat(context).format(Date(event.begin))
                     context.getString(R.string.tl_event_with_time, time, event.title)
                 }
             }
