@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<app.olauncher.ui.HomeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true"
-    android:orientation="vertical"
     tools:context=".ui.HomeFragment">
 
     <!-- Placeholder layout for locking screen-->
@@ -228,13 +226,15 @@
         android:text="@string/set_as_default_launcher_u"
         android:visibility="gone" />
 
-    <!-- Tlauncher information header: positioned by HomeExtras. -->
+    <!-- Weather and calendar -->
     <TextView
         android:id="@+id/tlWeather"
         android:drawablePadding="6dp"
         style="@style/TextSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:maxLines="3"
         android:ellipsize="end"
         android:visibility="gone" />
@@ -244,7 +244,8 @@
         style="@style/TextSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:minHeight="32dp"
         android:gravity="center_vertical"
         android:lines="1"
@@ -252,4 +253,4 @@
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone" />
-</FrameLayout>
+</app.olauncher.ui.HomeLayout>

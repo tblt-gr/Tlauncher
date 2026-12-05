@@ -10,14 +10,11 @@ import android.os.Looper
 import android.provider.CalendarContract
 import android.text.format.DateFormat
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import app.olauncher.R
-import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.getColorFromAttr
 import org.json.JSONObject
@@ -125,7 +122,7 @@ internal object WeatherRepository {
 
 internal data class WeatherDisplay(val text: String, val condition: WeatherCondition)
 
-internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: Prefs) {
+internal class HomeExtras(private val b: FragmentHomeBinding) {
     private val context=b.root.context
     private val appContext=context.applicationContext
     private val handler=Handler(Looper.getMainLooper())
@@ -148,15 +145,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     private var x = 0f
     private var y = 0f
     private var lastChange = 0L
-    private val basePadding = b.homeAppsLayout.paddingTop
-    private val calendarHeight = b.tlCalendar.run {
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * 0.9f)
-        val metrics = paint.fontMetricsInt
-        val slotHeight = maxOf(minHeight, metrics.bottom - metrics.top + paddingTop + paddingBottom)
-        layoutParams = layoutParams.apply { height = slotHeight }
-        slotHeight
-    }
-    private val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> position() }
     private val refreshFromProvider = Runnable { refreshCalendar() }
     private val calendarObserver = object : ContentObserver(handler) {
         override fun onChange(selfChange: Boolean) {
@@ -176,11 +164,13 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         TextViewCompat.setCompoundDrawableTintList(
             b.tlWeather, ColorStateList.valueOf(context.getColorFromAttr(R.attr.primaryColor))
         )
-        b.root.addOnLayoutChangeListener(layoutListener)
-        b.dateTimeLayout.addOnLayoutChangeListener(layoutListener)
-        b.tvScreenTime.addOnLayoutChangeListener(layoutListener)
-        b.tlWeather.addOnLayoutChangeListener(layoutListener)
-        b.tlCalendar.addOnLayoutChangeListener(layoutListener)
+        b.tlCalendar.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * 0.9f)
+            val metrics = paint.fontMetricsInt
+            layoutParams = layoutParams.apply {
+                height = maxOf(minHeight, metrics.bottom - metrics.top + paddingTop + paddingBottom)
+            }
+        }
         b.tlCalendar.setOnClickListener { events.getOrNull(index)?.let { CalendarRepository.open(context,it) } }
         b.tlCalendar.setOnTouchListener { v,event ->
             if (events.isEmpty()) return@setOnTouchListener false
@@ -231,11 +221,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         stop()
         calendarExecutor.shutdownNow()
         weatherExecutor.shutdownNow()
-        b.root.removeOnLayoutChangeListener(layoutListener)
-        b.dateTimeLayout.removeOnLayoutChangeListener(layoutListener)
-        b.tvScreenTime.removeOnLayoutChangeListener(layoutListener)
-        b.tlWeather.removeOnLayoutChangeListener(layoutListener)
-        b.tlCalendar.removeOnLayoutChangeListener(layoutListener)
     }
 
     private data class CalendarScope(val file: Uri?, val id: Long?, val day: CalendarDay)
@@ -330,7 +315,6 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
             contentDescription = display?.let { context.getString(it.condition.description) + ". " + it.text }
             visibility = if (display == null) View.GONE else View.VISIBLE
         }
-        position()
     }
     private fun advance(step:Int) {
         if(events.isEmpty())return
@@ -362,35 +346,5 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
                 else -> View.VISIBLE
             }
         }
-        position()
-    }
-    private fun position() {
-        if(b.root.width==0)return
-        val density=context.resources.displayMetrics.density
-        fun dp(n:Int)=(n*density).roundToInt()
-        val dateBottom=if(b.dateTimeLayout.visibility==View.VISIBLE)b.dateTimeLayout.bottom else dp(56)
-        val screenVisible=b.tvScreenTime.visibility==View.VISIBLE
-        val screenBottom=if(screenVisible)b.tvScreenTime.bottom else dp(56)
-        val center=prefs.homeAlignment==Gravity.CENTER || prefs.homeAlignment==Gravity.CENTER_HORIZONTAL
-        val weatherTop=if(center)maxOf(dateBottom,screenBottom)+dp(4)else screenBottom+dp(4)
-        val weatherGravity=if(prefs.homeAlignment==Gravity.END)Gravity.START else Gravity.END
-        b.tlWeather.maxWidth=if(center)(b.root.width-dp(48)).coerceAtLeast(0)else ((b.root.width-dp(48))/2).coerceAtLeast(0)
-        place(b.tlWeather,weatherTop,weatherGravity,dp(24))
-        val weatherBottom=if(b.tlWeather.visibility==View.VISIBLE)weatherTop+b.tlWeather.measuredHeight else 0
-        val headerBottom=maxOf(dateBottom,screenBottom,weatherBottom)
-        val eventTop=headerBottom+dp(8)
-        place(b.tlCalendar,eventTop,Gravity.START,dp(24))
-        val calendarReserved = b.tlCalendar.visibility != View.GONE
-        val end = if (calendarReserved) eventTop + calendarHeight else headerBottom
-        val padding = if (b.tlWeather.visibility == View.VISIBLE || calendarReserved)
-            maxOf(basePadding, end + dp(8))
-        else basePadding
-        if(b.homeAppsLayout.paddingTop!=padding)b.homeAppsLayout.setPadding(b.homeAppsLayout.paddingLeft,padding,b.homeAppsLayout.paddingRight,b.homeAppsLayout.paddingBottom)
-    }
-    private fun place(view:View,top:Int,gravity:Int,margin:Int) {
-        val lp=view.layoutParams as FrameLayout.LayoutParams
-        if(lp.topMargin==top && lp.gravity==(Gravity.TOP or gravity) && lp.marginStart==margin && lp.marginEnd==margin)return
-        lp.topMargin=top;lp.gravity=Gravity.TOP or gravity;lp.marginStart=margin;lp.marginEnd=margin
-        view.layoutParams=lp
     }
 }

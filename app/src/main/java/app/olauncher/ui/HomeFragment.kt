@@ -77,11 +77,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         setHomeAlignment(prefs.homeAlignment)
         initSwipeTouchListener()
         initClickListeners()
-        homeExtras = HomeExtras(binding, prefs)
+        homeExtras = HomeExtras(binding)
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onStart() {
+        super.onStart()
         populateHomeScreen(false)
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
@@ -746,9 +746,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         }
     }
 
-    override fun onPause() {
+    override fun onStop() {
         homeExtras?.stop()
-        super.onPause()
+        super.onStop()
     }
 
     override fun onDestroyView() {
