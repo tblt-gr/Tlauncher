@@ -3,10 +3,13 @@ package app.olauncher.ui
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.CalendarContract
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -126,26 +129,47 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
     private val context=b.root.context
     private val appContext=context.applicationContext
     private val handler=Handler(Looper.getMainLooper())
-    private val executor=Executors.newSingleThreadExecutor()
-    private var active=false
-    private var generation=0
-    private var busy=false
-    private var lastAttempt=0L
-    private var events=emptyList<DayEvent>()
+    private val calendarExecutor = Executors.newSingleThreadExecutor()
+    private val weatherExecutor = Executors.newSingleThreadExecutor()
+    private var active = false
+    private var generation = 0
+    private var weatherRefreshing = false
+    private var lastAttempt = 0L
+    private var calendarRefreshing = false
+    private var calendarRefreshPending = false
+    private var observingCalendar = false
+    private var calendarScope: CalendarScope? = null
+    private var lastCalendarRefresh = 0L
+    private var events = emptyList<DayEvent>()
     private var calendarFailed = false
-    // Accessed by the refresh executor. Re-read the selected file on resume or after midnight.
+    // Accessed by the calendar executor. Re-read the selected file on resume or after midnight.
     private var fileCache: FileEvents? = null
-    private var index=0
-    private var x=0f
-    private var y=0f
-    private var lastChange=0L
-    private val basePadding=b.homeAppsLayout.paddingTop
-    private val layoutListener=View.OnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> position() }
-    private val tick=object:Runnable {
+    private var index = 0
+    private var x = 0f
+    private var y = 0f
+    private var lastChange = 0L
+    private val basePadding = b.homeAppsLayout.paddingTop
+    private val calendarHeight = b.tlCalendar.run {
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * 0.9f)
+        val metrics = paint.fontMetricsInt
+        val slotHeight = maxOf(minHeight, metrics.bottom - metrics.top + paddingTop + paddingBottom)
+        layoutParams = layoutParams.apply { height = slotHeight }
+        slotHeight
+    }
+    private val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> position() }
+    private val refreshFromProvider = Runnable { refreshCalendar() }
+    private val calendarObserver = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            handler.removeCallbacks(refreshFromProvider)
+            if (active) handler.postDelayed(refreshFromProvider, 400L)
+        }
+    }
+    private val tick = object : Runnable {
         override fun run() {
-            if(!active)return
-            refresh()
-            handler.postDelayed(this,30_000L)
+            if (!active) return
+            refreshCalendar()
+            refreshWeather()
+            handler.postDelayed(this, CALENDAR_POLL_INTERVAL)
         }
     }
     init {
@@ -175,74 +199,128 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         }
     }
     fun start() {
-        if(active)return
-        active=true;generation++;lastAttempt=0L;events=emptyList();index=0
-        calendarFailed = false
-        showWeather();renderEvent()
+        if (active) return
+        active = true
+        generation++
+        lastAttempt = 0L
+        val scope = updateCalendarScope(System.currentTimeMillis())
+        if (scope != null && scope.file == null && CalendarRepository.permitted(appContext)) {
+            observingCalendar = runCatching {
+                appContext.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, calendarObserver)
+            }.isSuccess
+        }
+        showWeather()
+        renderEvent()
         handler.post(tick)
     }
-    fun stop() { active=false;generation++;handler.removeCallbacksAndMessages(null);busy=false }
+
+    fun stop() {
+        active = false
+        generation++
+        if (observingCalendar) {
+            appContext.contentResolver.unregisterContentObserver(calendarObserver)
+            observingCalendar = false
+        }
+        handler.removeCallbacksAndMessages(null)
+        calendarRefreshing = false
+        calendarRefreshPending = false
+        weatherRefreshing = false
+    }
+
     fun close() {
         stop()
-        executor.shutdownNow()
+        calendarExecutor.shutdownNow()
+        weatherExecutor.shutdownNow()
         b.root.removeOnLayoutChangeListener(layoutListener)
         b.dateTimeLayout.removeOnLayoutChangeListener(layoutListener)
         b.tvScreenTime.removeOnLayoutChangeListener(layoutListener)
         b.tlWeather.removeOnLayoutChangeListener(layoutListener)
         b.tlCalendar.removeOnLayoutChangeListener(layoutListener)
     }
-    private fun refresh() {
-        if(busy)return
-        busy=true
-        val token=generation
-        val city=ExtrasStore.city(appContext)
-        val now=System.currentTimeMillis()
-        val due=city!=null && now-ExtrasStore.weatherAt(appContext)>=30*60*1000L && now-lastAttempt>=5*60*1000L
-        if(due)lastAttempt=now
-        executor.execute {
-            val calendarResult = runCatching {
-                calendarEvents(now, token)
-            }
+
+    private data class CalendarScope(val file: Uri?, val id: Long?, val day: CalendarDay)
+
+    private fun updateCalendarScope(now: Long): CalendarScope? {
+        val scope = if (ExtrasStore.calendar(appContext)) {
+            CalendarScope(ExtrasStore.calendarFile(appContext), ExtrasStore.selectedCalendar(appContext), CalendarDay.containing(now))
+        } else null
+        if (scope != calendarScope) {
+            calendarScope = scope
+            events = emptyList()
+            index = 0
+            lastCalendarRefresh = 0L
+            calendarFailed = false
+            renderEvent()
+        }
+        return scope
+    }
+
+    private fun refreshCalendar() {
+        if (!active) return
+        if (calendarRefreshing) {
+            calendarRefreshPending = true
+            return
+        }
+        val now = System.currentTimeMillis()
+        val scope = updateCalendarScope(now) ?: return
+        calendarRefreshing = true
+        val token = generation
+        calendarExecutor.execute {
+            val result = runCatching { calendarEvents(scope, now, token) }
             handler.post {
-                if(active && token==generation) {
-                    calendarFailed = calendarResult.isFailure
-                    val next = calendarResult.getOrDefault(emptyList())
-                    val current=events.getOrNull(index)
-                    val newlyOngoing=next.firstOrNull{it.ongoing(now)&&events.none{old->old.id==it.id&&old.begin==it.begin&&old.ongoing(now-30_000L)}}
-                    events=next
-                    val retained=events.indexOfFirst{current != null && it.id==current.id && it.begin==current.begin}
-                    index=when {
-                        newlyOngoing!=null -> events.indexOf(newlyOngoing)
-                        retained>=0 && now-lastChange>=30_000L && events.isNotEmpty() -> (retained+1)%events.size
-                        retained>=0 -> retained
-                        else -> 0
-                    }
-                    if(current!=events.getOrNull(index))lastChange=now
-                    renderEvent()
+                if (!active || token != generation) return@post
+                calendarRefreshing = false
+                calendarFailed = result.isFailure
+                val next = result.getOrDefault(emptyList())
+                val current = events.getOrNull(index)
+                index = next.calendarEventIndex(events, index, now, lastCalendarRefresh, lastChange)
+                events = next
+                lastCalendarRefresh = now
+                if (current?.sameOccurrenceAs(events.getOrNull(index)) != true) lastChange = now
+                renderEvent()
+                if (calendarRefreshPending) {
+                    calendarRefreshPending = false
+                    refreshCalendar()
                 }
             }
-            if (due) runCatching { WeatherRepository.fetch(city) }.onSuccess { ExtrasStore.saveWeather(appContext, city, it) }
-            handler.post { if(active&&token==generation){busy=false;showWeather()} }
         }
     }
 
-    private data class FileEvents(val uri: Uri, val generation: Int, val day: CalendarDay, val events: List<DayEvent>)
+    private data class FileEvents(val scope: CalendarScope, val generation: Int, val events: List<DayEvent>)
 
-    private fun calendarEvents(now: Long, token: Int): List<DayEvent> {
-        if (!ExtrasStore.calendar(appContext)) return emptyList()
-        val file = ExtrasStore.calendarFile(appContext)
+    private fun calendarEvents(scope: CalendarScope, now: Long, token: Int): List<DayEvent> {
+        val file = scope.file
         if (file == null) {
             return if (CalendarRepository.permitted(appContext))
-                CalendarRepository.today(appContext, now, ExtrasStore.selectedCalendar(appContext))
+                CalendarRepository.today(appContext, now, scope.id)
             else emptyList()
         }
-        val day = CalendarDay.containing(now)
-        fileCache?.takeIf { it.uri == file && it.generation == token && it.day == day }?.let { return it.events }
+        fileCache?.takeIf { it.scope == scope && it.generation == token }?.let { return it.events.orderedFor(now) }
         val input = appContext.contentResolver.openInputStream(file) ?: error("iCalendar file unavailable")
         val events = input.use { IcsCalendar.today(it, now, appContext.getString(R.string.tl_untitled)) }
-        fileCache = FileEvents(file, token, day, events)
+        fileCache = FileEvents(scope, token, events)
         return events
     }
+
+    private fun refreshWeather() {
+        if (weatherRefreshing) return
+        val city = ExtrasStore.city(appContext) ?: return
+        val now = System.currentTimeMillis()
+        if (now - ExtrasStore.weatherAt(appContext) < 30 * 60 * 1000L || now - lastAttempt < 5 * 60 * 1000L) return
+        weatherRefreshing = true
+        lastAttempt = now
+        val token = generation
+        weatherExecutor.execute {
+            runCatching { WeatherRepository.fetch(city) }.onSuccess { ExtrasStore.saveWeather(appContext, city, it) }
+            handler.post {
+                if (active && token == generation) {
+                    weatherRefreshing = false
+                    showWeather()
+                }
+            }
+        }
+    }
+
     private fun showWeather() {
         val data = if (ExtrasStore.city(context) != null) ExtrasStore.weather(context) else null
         val display = data?.let { runCatching { WeatherRepository.display(context, it) }.getOrNull() }
@@ -278,7 +356,11 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
                     context.getString(R.string.tl_event_with_time, time, event.title)
                 }
             }
-            visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            visibility = when {
+                !enabled -> View.GONE
+                text.isNullOrEmpty() -> View.INVISIBLE
+                else -> View.VISIBLE
+            }
         }
         position()
     }
@@ -298,8 +380,11 @@ internal class HomeExtras(private val b: FragmentHomeBinding,private val prefs: 
         val headerBottom=maxOf(dateBottom,screenBottom,weatherBottom)
         val eventTop=headerBottom+dp(8)
         place(b.tlCalendar,eventTop,Gravity.START,dp(24))
-        val end=if(b.tlCalendar.visibility==View.VISIBLE)eventTop+maxOf(b.tlCalendar.measuredHeight,dp(32))else headerBottom
-        val padding=if(b.tlWeather.visibility==View.VISIBLE||b.tlCalendar.visibility==View.VISIBLE)maxOf(basePadding,end+dp(8))else basePadding
+        val calendarReserved = b.tlCalendar.visibility != View.GONE
+        val end = if (calendarReserved) eventTop + calendarHeight else headerBottom
+        val padding = if (b.tlWeather.visibility == View.VISIBLE || calendarReserved)
+            maxOf(basePadding, end + dp(8))
+        else basePadding
         if(b.homeAppsLayout.paddingTop!=padding)b.homeAppsLayout.setPadding(b.homeAppsLayout.paddingLeft,padding,b.homeAppsLayout.paddingRight,b.homeAppsLayout.paddingBottom)
     }
     private fun place(view:View,top:Int,gravity:Int,margin:Int) {

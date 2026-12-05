@@ -249,7 +249,7 @@
         android:layout_marginHorizontal="24dp"
         android:minHeight="32dp"
         android:gravity="center_vertical"
-        android:maxLines="1"
+        android:lines="1"
         android:ellipsize="end"
         android:clickable="true"
         android:focusable="true"

@@ -35,4 +35,24 @@ class DayEventTest {
         assertFalse(DayEvent(2, 190, 190, "Tomorrow", false).fallsOn(localDay, utcDay))
         assertEquals(0, DayEvent(3, 80, 110, "Ongoing", false).displayPriority(100))
     }
+
+    @Test
+    fun `newly added event appears even before the next rotation`() {
+        val existing = DayEvent(1, 150, 180, "Existing", false)
+        val added = DayEvent(2, 170, 190, "Added", false)
+        val refreshed = listOf(existing, added)
+
+        assertEquals(1, refreshed.calendarEventIndex(listOf(existing), 0, 100, 90, 90))
+    }
+
+    @Test
+    fun `calendar notifications keep the current event until the rotation is due`() {
+        val events = listOf(
+            DayEvent(1, 500, 530, "First", false),
+            DayEvent(2, 550, 580, "Second", false),
+        )
+
+        assertEquals(1, events.calendarEventIndex(events, 1, 100, 90, 90))
+        assertEquals(0, events.calendarEventIndex(events, 1, 90 + CALENDAR_POLL_INTERVAL, 100, 90))
+    }
 }

@@ -11,7 +11,7 @@ A minimal, ad-free Android launcher based on [Olauncher](https://github.com/tanu
 
 ### Fossify Calendar
 
-Tlauncher reads visible Android calendars by default. To use a particular Android calendar, select it under **Settings → Weather and calendar → Calendar source**. This list also includes Android calendars that are hidden from the default view.
+Tlauncher reads visible Android calendars by default. To use a particular Android calendar, select it under **Settings → Weather and calendar → Calendar source**. This list also includes Android calendars that are hidden from the default view. The home screen reads Android events on return and when Android reports changes, with a 30-second fallback.
 
 For events in Fossify's private local calendar, use its **Export events to an .ics file** action. In Tlauncher, choose that file under **Calendar source → Choose an .ics file**. Only the selected document is read and nothing is uploaded. Export your updated calendar again and select the new file when you need to refresh an exported snapshot. For live updates, store your events in a calendar shared through Android and select that calendar in Tlauncher.
 

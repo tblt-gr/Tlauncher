@@ -14,6 +14,8 @@ import app.olauncher.R
 import java.util.Calendar
 import java.util.TimeZone
 
+internal const val CALENDAR_POLL_INTERVAL = 30_000L
+
 internal data class DayEvent(
     val id: Long,
     val begin: Long,
@@ -23,6 +25,8 @@ internal data class DayEvent(
     val canOpen: Boolean = true,
 ) {
     fun ongoing(now: Long) = !allDay && begin <= now && end > now
+
+    fun sameOccurrenceAs(other: DayEvent?) = other != null && id == other.id && begin == other.begin
 
     fun fallsOn(localDay: LongRange, utcDay: LongRange): Boolean {
         val day = if (allDay) utcDay else localDay
@@ -142,3 +146,23 @@ internal object CalendarRepository {
 internal fun List<DayEvent>.orderedFor(now: Long): List<DayEvent> =
     distinctBy { it.id to it.begin }
         .sortedWith(compareBy<DayEvent> { it.displayPriority(now) }.thenBy { it.begin })
+
+internal fun List<DayEvent>.calendarEventIndex(
+    previous: List<DayEvent>,
+    previousIndex: Int,
+    now: Long,
+    lastRefresh: Long,
+    lastChange: Long,
+): Int {
+    if (isEmpty()) return 0
+    val added = indexOfFirst { event -> previous.none { event.sameOccurrenceAs(it) } }
+    val started = if (lastRefresh > 0) indexOfFirst { it.ongoing(now) && !it.ongoing(lastRefresh) } else -1
+    val retained = indexOfFirst { it.sameOccurrenceAs(previous.getOrNull(previousIndex)) }
+    return when {
+        added >= 0 -> added
+        started >= 0 -> started
+        retained < 0 -> 0
+        now - lastChange >= CALENDAR_POLL_INTERVAL -> (retained + 1) % size
+        else -> retained
+    }
+}
