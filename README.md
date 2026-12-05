@@ -15,9 +15,13 @@ Tlauncher reads visible Android calendars by default. To use a particular Androi
 
 For events in Fossify's private **Local calendar**, use **Export events to an .ics file** and select that calendar in the export dialog. In Tlauncher, choose the exported file under **Calendar source → Choose an .ics file**. Tlauncher reads the selected document on the device. Export the calendar again and select the new file when your events change. For live updates, select the same shared Android calendar in both apps.
 
+### Settings backup
+
+Use **Settings → Backup** to export or restore launcher preferences, home and swipe assignments, hidden apps, custom app names, and widget settings. Import replaces these preferences after confirmation. The file contains settings data. Android manages app installation, launcher permissions and pinned app actions, and may require you to grant access again after reinstalling. Select your original iCalendar document again if its access grant expired.
+
 ## Privacy
 
-Tlauncher has no ads, trackers, analytics, or account and disables Android cloud backup of its settings. Calendar access is read-only, and launcher settings, calendar events, and screen time stay on the device.
+Tlauncher has no ads, trackers, analytics, or account and disables Android cloud backup of its settings. Calendar access is read-only. Calendar events and screen time stay on the device, and a manual settings export is saved to a destination you choose.
 
 - Optional weather sends the entered city search and its language, or the selected location's coordinates, to Open-Meteo.
 - External links and explicit web searches open in the user's browser.

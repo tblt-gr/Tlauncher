@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     private var profileReceiver: BroadcastReceiver? = null
     private var launcherAppsCallback: LauncherApps.Callback? = null
     private var messageDialog: OlDialog? = null
+    internal var settingsDocumentOpen = false
 
 //    override fun onBackPressed() {
 //        if (navController.currentDestination?.id != R.id.mainFragment)
@@ -66,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        settingsDocumentOpen = savedInstanceState?.getBoolean("settingsDocumentOpen") == true
         prefs = Prefs(this)
         if (isEinkDisplay()) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
         AppCompatDelegate.setDefaultNightMode(prefs.appTheme)
@@ -125,7 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        restartLauncherOrCheckTheme()
+        if (!settingsDocumentOpen) restartLauncherOrCheckTheme()
     }
 
     override fun onResume() {
@@ -166,22 +168,28 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         isResumed = false
-        backToHomeScreen()
+        if (!settingsDocumentOpen) backToHomeScreen()
         super.onStop()
     }
 
     override fun onUserLeaveHint() {
-        backToHomeScreen()
+        if (!settingsDocumentOpen) backToHomeScreen()
         super.onUserLeaveHint()
     }
 
     override fun onNewIntent(intent: Intent?) {
+        settingsDocumentOpen = false
         // Home button for recents feature disabled
         // val alreadyHome = navController.currentDestination?.id == R.id.mainFragment
         backToHomeScreen()
         // if (alreadyHome && isResumed && prefs.homeButtonShowRecents)
         //     viewModel.showRecentApps.call()
         super.onNewIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("settingsDocumentOpen", settingsDocumentOpen)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

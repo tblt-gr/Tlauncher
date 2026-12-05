@@ -178,6 +178,18 @@
     <string name="tl_calendar_snapshot">Pour actualiser cet agenda, choisis un nouvel export .ics.</string>
     <string name="tl_hidden_apps_empty">Aucune</string>
     <string name="tl_open_app_settings">Paramètres de l’application</string>
-    <string name="tl_privacy_notice">Tlauncher ne contient ni publicité, ni traceur, ni outil d’analyse. Aucun compte n’est requis. Les réglages, les événements du calendrier et le temps d’écran restent sur cet appareil.\n\nLa météo, si tu l’utilises, transmet ta recherche de ville ou les coordonnées de la ville choisie à Open-Meteo. Les liens et les recherches web s’ouvrent dans le navigateur à ta demande.</string>
+    <string name="tl_backup">Sauvegarde</string>
+    <string name="tl_backup_export">Exporter les réglages</string>
+    <string name="tl_backup_import">Importer les réglages</string>
+    <string name="tl_backup_restore">Restaurer</string>
+    <string name="tl_backup_confirm">Restaurer les réglages, raccourcis, applications masquées et noms personnalisés de ce fichier ? Tes réglages actuels seront remplacés.</string>
+    <string name="tl_backup_picker_error">Impossible d’ouvrir le sélecteur de fichiers</string>
+    <string name="tl_backup_exported">Réglages exportés</string>
+    <string name="tl_backup_export_error">Impossible d’exporter les réglages</string>
+    <string name="tl_backup_invalid">Ce fichier est illisible ou son format de sauvegarde Tlauncher est incompatible</string>
+    <string name="tl_backup_restored">Réglages restaurés</string>
+    <string name="tl_backup_restored_calendar">Réglages restaurés. Sélectionne à nouveau ton fichier .ics dans Source du calendrier.</string>
+    <string name="tl_backup_restore_error">Impossible de restaurer les réglages</string>
+    <string name="tl_privacy_notice">Tlauncher ne contient ni publicité, ni traceur, ni outil d’analyse. Aucun compte n’est requis. Les événements du calendrier et le temps d’écran restent sur cet appareil. Si tu exportes tes réglages, le fichier est enregistré à l’emplacement que tu choisis.\n\nLa météo, si tu l’utilises, transmet ta recherche de ville ou les coordonnées de la ville choisie à Open-Meteo. Les liens et les recherches web s’ouvrent dans le navigateur à ta demande.</string>
     <string name="tl_hidden_apps_message">Retrouve les applications masquées dans Paramètres → Applications → Applications cachées.</string>
 </resources><!-- French -->

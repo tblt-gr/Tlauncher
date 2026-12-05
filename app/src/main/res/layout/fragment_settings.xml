@@ -339,6 +339,20 @@
                     android:text="@string/off" />
             </LinearLayout>
 
+            <TextView
+                style="@style/SettingsSectionTitle"
+                android:text="@string/tl_backup" />
+
+            <TextView
+                android:id="@+id/exportSettings"
+                style="@style/SettingsLink"
+                android:text="@string/tl_backup_export" />
+
+            <TextView
+                android:id="@+id/importSettings"
+                style="@style/SettingsLink"
+                android:text="@string/tl_backup_import" />
+
             <LinearLayout
                 style="@style/SettingsRow"
                 android:layout_marginTop="12dp">

@@ -31,7 +31,9 @@ import kotlin.math.roundToInt
 
 internal data class WeatherCity(val label: String, val lat: Double, val lon: Double)
 internal object ExtrasStore {
-    private fun prefs(c: Context) = c.getSharedPreferences("tlauncher_extras", Context.MODE_PRIVATE)
+    const val FILE_NAME = "tlauncher_extras"
+
+    private fun prefs(c: Context) = c.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
     fun city(c: Context): WeatherCity? = try {
         val j = JSONObject(prefs(c).getString("city", "") ?: "")
         WeatherCity(j.getString("label"), j.getDouble("lat"), j.getDouble("lon"))

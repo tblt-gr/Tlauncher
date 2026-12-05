@@ -19,18 +19,22 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import app.olauncher.BuildConfig
+import app.olauncher.MainActivity
 import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
+import app.olauncher.data.SettingsBackups
 import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsBinding
@@ -50,6 +54,10 @@ import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
 import app.olauncher.helper.showToast
 import app.olauncher.listener.DeviceAdmin
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -62,6 +70,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private val binding get() = _binding!!
     private var dialog: OlDialog? = null
     private var extrasSettings: TlauncherSettings? = null
+    private var backupConfirmation: AlertDialog? = null
 
     private val openCalendarPermissionSettings = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -90,7 +99,21 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private val openCalendarFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        (activity as? MainActivity)?.settingsDocumentOpen = false
         uri?.let { extrasSettings?.importCalendar(it) }
+    }
+
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        (activity as? MainActivity)?.settingsDocumentOpen = false
+        if (uri != null) backupAction(R.string.tl_backup_export_error) { context ->
+            withContext(Dispatchers.IO) { SettingsBackups.export(context, uri) }
+            context.showToast(R.string.tl_backup_exported)
+        }
+    }
+
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        (activity as? MainActivity)?.settingsDocumentOpen = false
+        if (uri != null) readBackup(uri)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -123,7 +146,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             this,
             binding,
             requestCalendarPermission = { requestCalendarPermission.launch(Manifest.permission.READ_CALENDAR) },
-            openCalendarFile = { openCalendarFile.launch(arrayOf("*/*")) },
+            openCalendarFile = { launchDocument(openCalendarFile, arrayOf("*/*")) },
         )
         populateKeyboardText()
         populateScreenTimeOnOff()
@@ -202,6 +225,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.setLauncher.setOnClickListener(this)
         binding.github.setOnClickListener(this)
         binding.privacy.setOnClickListener(this)
+        binding.exportSettings.setOnClickListener { launchDocument(createBackup, "Tlauncher-settings.json") }
+        binding.importSettings.setOnClickListener { launchDocument(openBackup, arrayOf("*/*")) }
 
         listOf(binding.homeAppsNum, binding.dateTime, binding.statusBar, binding.screenTimeOnOff,
             binding.alignment, binding.headerAlignment, binding.drawerAlignment,
@@ -215,6 +240,53 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
                 setOnLongClickListener { onLongClick(value) }
             }
         }
+    }
+
+    private fun <T> launchDocument(launcher: ActivityResultLauncher<T>, input: T) {
+        val mainActivity = activity as? MainActivity ?: return
+        if (mainActivity.settingsDocumentOpen) return
+        mainActivity.settingsDocumentOpen = true
+        try {
+            launcher.launch(input)
+        } catch (_: android.content.ActivityNotFoundException) {
+            mainActivity.settingsDocumentOpen = false
+            mainActivity.showToast(R.string.tl_backup_picker_error)
+        }
+    }
+
+    private fun backupAction(errorMessage: Int, action: suspend (Context) -> Unit) {
+        val views = _binding ?: return
+        val context = views.root.context.applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            views.exportSettings.isEnabled = false
+            views.importSettings.isEnabled = false
+            try {
+                action(context)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                context.showToast(errorMessage)
+            } finally {
+                views.exportSettings.isEnabled = true
+                views.importSettings.isEnabled = true
+            }
+        }
+    }
+
+    private fun readBackup(uri: Uri) = backupAction(R.string.tl_backup_invalid) { context ->
+        val backup = withContext(Dispatchers.IO) { SettingsBackups.read(context, uri) }
+        backupConfirmation = AlertDialog.Builder(binding.root.context)
+            .setTitle(R.string.tl_backup_import)
+            .setMessage(R.string.tl_backup_confirm)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.tl_backup_restore) { _, _ ->
+                backupAction(R.string.tl_backup_restore_error) {
+                    val selectCalendarAgain = withContext(Dispatchers.IO) { SettingsBackups.restore(context, backup) }
+                    context.showToast(if (selectCalendarAgain) R.string.tl_backup_restored_calendar else R.string.tl_backup_restored)
+                    activity?.recreate()
+                }
+            }
+            .show()
     }
 
     private fun initObservers() {
@@ -657,6 +729,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         dialog = null
         extrasSettings?.close()
         extrasSettings = null
+        backupConfirmation?.dismiss()
+        backupConfirmation = null
         applyTextSizeScale()
         super.onDestroyView()
         _binding = null

@@ -210,6 +210,18 @@
     <string name="tl_temperature">%1$d °C</string>
     <string name="tl_minmax_values">%1$d° / %2$d°</string>
     <string name="tl_event_with_time">%1$s · %2$s</string>
-    <string name="tl_privacy_notice">Tlauncher has no ads, trackers, analytics, or account. Your settings, calendar events, and screen time stay on your device.\n\nOptional weather sends your city search or the selected city’s coordinates to Open-Meteo. Links and web searches open in your browser when you tap them.</string>
+    <string name="tl_backup">Backup</string>
+    <string name="tl_backup_export">Export settings</string>
+    <string name="tl_backup_import">Import settings</string>
+    <string name="tl_backup_restore">Restore</string>
+    <string name="tl_backup_confirm">Restore the launcher settings, shortcuts, hidden apps and custom names from this file? This replaces your current settings.</string>
+    <string name="tl_backup_picker_error">Unable to open the file picker</string>
+    <string name="tl_backup_exported">Settings exported</string>
+    <string name="tl_backup_export_error">Unable to export settings</string>
+    <string name="tl_backup_invalid">This file is unreadable or is an unsupported Tlauncher backup</string>
+    <string name="tl_backup_restored">Settings restored</string>
+    <string name="tl_backup_restored_calendar">Settings restored. Select your .ics file again under Calendar source.</string>
+    <string name="tl_backup_restore_error">Unable to restore settings</string>
+    <string name="tl_privacy_notice">Tlauncher has no ads, trackers, analytics, or account. Calendar events and screen time stay on your device. If you export your settings, the file is saved to a location you choose.\n\nOptional weather sends your city search or the selected city’s coordinates to Open-Meteo. Links and web searches open in your browser when you tap them.</string>
     <string name="tl_hidden_apps_message">Find hidden apps in Settings → Apps → Hidden apps.</string>
 </resources>
