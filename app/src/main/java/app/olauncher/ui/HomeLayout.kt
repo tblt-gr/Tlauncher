@@ -17,6 +17,7 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
     private lateinit var weather: LinearLayout
     private lateinit var temperature: TextView
     private lateinit var weatherDetails: TextView
+    private lateinit var weatherIcon: View
     private lateinit var calendar: View
     private lateinit var apps: LinearLayout
 
@@ -27,6 +28,7 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
         weather = findViewById(R.id.weatherSlot)
         temperature = findViewById(R.id.tlWeather)
         weatherDetails = findViewById(R.id.tlWeatherDetails)
+        weatherIcon = findViewById(R.id.tlWeatherIcon)
         calendar = findViewById(R.id.calendarSlot)
         apps = findViewById(R.id.homeAppsLayout)
     }
@@ -60,11 +62,12 @@ internal class HomeLayout(context: Context, attrs: AttributeSet) : FrameLayout(c
             params.marginStart = screenTimeParams.marginStart + screenTime.paddingStart
             params.marginEnd = screenTimeParams.marginEnd + screenTime.paddingEnd
             params.resolveLayoutDirection(layoutDirection)
-            weather.gravity = side
-            weatherDetails.gravity = side
+            val textAlignment = Gravity.getAbsoluteGravity(side, layoutDirection)
+            weatherDetails.gravity = textAlignment or Gravity.CENTER_VERTICAL
             val width = (MeasureSpec.getSize(widthMeasureSpec) - params.marginStart - params.marginEnd)
                 .coerceAtLeast(0)
-            val maxWidth = if (centered) width else width / 2
+            val weatherWidth = if (centered) width else width / 2
+            val maxWidth = (weatherWidth - weatherIcon.layoutParams.width).coerceAtLeast(0)
             if (temperature.maxWidth != maxWidth) temperature.maxWidth = maxWidth
             if (weatherDetails.maxWidth != maxWidth) weatherDetails.maxWidth = maxWidth
             headerBottom = maxOf(headerBottom, measureBottom(weather))

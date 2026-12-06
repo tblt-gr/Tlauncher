@@ -2,7 +2,6 @@ package app.olauncher.ui
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
@@ -16,10 +15,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.widget.TextViewCompat
 import app.olauncher.R
 import app.olauncher.databinding.FragmentHomeBinding
-import app.olauncher.helper.getColorFromAttr
+import app.olauncher.helper.showToast
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -114,23 +112,19 @@ internal object WeatherRepository {
         val current = json.getJSONObject("current")
         val condition = WeatherCondition.fromCode(current.getInt("weather_code"), current.optInt("is_day", 1) == 1)
         val temperature = context.getString(R.string.tl_temperature, current.getDouble("temperature_2m").roundToInt())
-        val details = mutableListOf<String>()
-        if (ExtrasStore.minMax(context)) {
+        val details = if (ExtrasStore.minMax(context)) {
             val daily = json.optJSONObject("daily")
             val low = daily?.optJSONArray("temperature_2m_min")?.optDouble(0)
             val high = daily?.optJSONArray("temperature_2m_max")?.optDouble(0)
             if (low != null && high != null && low.isFinite() && high.isFinite()) {
-                details.add(context.getString(R.string.tl_minmax_values, low.roundToInt(), high.roundToInt()))
-            }
-        }
-        if (System.currentTimeMillis() - ExtrasStore.weatherAt(context) > 60 * 60 * 1000L) {
-            details.add(context.getString(R.string.tl_cached))
-        }
-        return WeatherDisplay(temperature, details.joinToString("\n"), condition)
+                context.getString(R.string.tl_minmax_values, low.roundToInt(), high.roundToInt())
+            } else null
+        } else null
+        return WeatherDisplay(temperature, details, condition)
     }
 }
 
-internal data class WeatherDisplay(val temperature: String, val details: String, val condition: WeatherCondition)
+internal data class WeatherDisplay(val temperature: String, val details: String?, val condition: WeatherCondition)
 
 internal class HomeExtras(private val b: FragmentHomeBinding) {
     private val context=b.root.context
@@ -171,15 +165,14 @@ internal class HomeExtras(private val b: FragmentHomeBinding) {
             if (!active) return
             refreshCalendar()
             refreshWeather()
+            updateWeatherControls()
             handler.postDelayed(this, CALENDAR_POLL_INTERVAL)
         }
     }
     init {
-        TextViewCompat.setCompoundDrawableTintList(
-            b.weatherSlot.tlWeather, ColorStateList.valueOf(context.getColorFromAttr(R.attr.primaryColor))
-        )
         with(b.weatherSlot) {
             tlWeatherDetails.setTextSize(TypedValue.COMPLEX_UNIT_PX, tlWeather.textSize * 0.67f)
+            tlWeatherRefresh.setOnClickListener { refreshWeather(manual = true) }
         }
         with(b.calendarSlot) {
             tlCalendar.setTextSize(TypedValue.COMPLEX_UNIT_PX, tlCalendar.textSize * 0.82f)
@@ -309,20 +302,24 @@ internal class HomeExtras(private val b: FragmentHomeBinding) {
         return events
     }
 
-    private fun refreshWeather() {
-        if (weatherRefreshing) return
+    private fun refreshWeather(manual: Boolean = false) {
+        if (!active || weatherRefreshing) return
         val city = ExtrasStore.city(appContext) ?: return
         val now = System.currentTimeMillis()
-        if (now - ExtrasStore.weatherAt(appContext) < 30 * 60 * 1000L || now - lastAttempt < 5 * 60 * 1000L) return
+        val cacheIsFresh = now - ExtrasStore.weatherAt(appContext) < 30 * 60 * 1000L
+        if (!manual && (cacheIsFresh || now - lastAttempt < 5 * 60 * 1000L)) return
         weatherRefreshing = true
         lastAttempt = now
+        updateWeatherControls()
         val token = generation
         weatherExecutor.execute {
-            runCatching { WeatherRepository.fetch(city) }.onSuccess { ExtrasStore.saveWeather(appContext, city, it) }
+            val result = runCatching { WeatherRepository.fetch(city) }
+            result.onSuccess { ExtrasStore.saveWeather(appContext, city, it) }
             handler.post {
                 if (active && token == generation) {
                     weatherRefreshing = false
                     showWeather()
+                    if (manual && result.isFailure) context.showToast(R.string.tl_weather_refresh_error)
                 }
             }
         }
@@ -333,14 +330,24 @@ internal class HomeExtras(private val b: FragmentHomeBinding) {
         val display = data?.let { runCatching { WeatherRepository.display(context, it) }.getOrNull() }
         with(b.weatherSlot) {
             tlWeather.text = display?.temperature
-            tlWeather.setCompoundDrawablesWithIntrinsicBounds(0, 0, display?.condition?.icon ?: 0, 0)
-            tlWeather.contentDescription = display?.let {
+            tlWeatherIcon.setImageResource(display?.condition?.icon ?: 0)
+            tlWeatherCurrent.contentDescription = display?.let {
                 context.getString(it.condition.description) + ". " + it.temperature
             }
             tlWeatherDetails.text = display?.details
-            tlWeatherDetails.visibility = if (display?.details.isNullOrEmpty()) View.GONE else View.VISIBLE
+            tlWeatherDetails.visibility = if (display?.details == null) View.INVISIBLE else View.VISIBLE
             root.visibility = if (display == null) View.GONE else View.VISIBLE
         }
+        updateWeatherControls()
+    }
+
+    private fun updateWeatherControls() = with(b.weatherSlot) {
+        val stale = root.visibility == View.VISIBLE &&
+            System.currentTimeMillis() - ExtrasStore.weatherAt(context) > 60 * 60 * 1000L
+        tlWeatherRefresh.visibility = if (stale) View.VISIBLE else View.INVISIBLE
+        tlWeatherRefresh.isEnabled = !weatherRefreshing
+        tlWeatherRefresh.alpha = if (weatherRefreshing) 0.45f else 1f
+        tlWeatherSecondary.visibility = if (stale || tlWeatherDetails.visibility == View.VISIBLE) View.VISIBLE else View.GONE
     }
 
     private fun advance(step: Int) {

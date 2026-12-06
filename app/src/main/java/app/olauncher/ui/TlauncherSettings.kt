@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import app.olauncher.R
+import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentSettingsBinding
 import app.olauncher.helper.dpToPx
 import kotlinx.coroutines.CancellationException
@@ -26,16 +27,20 @@ internal class TlauncherSettings(
     private val binding: FragmentSettingsBinding,
     private val requestCalendarPermission: () -> Unit,
     private val openCalendarFile: () -> Unit,
+    private val openWeatherAppPicker: () -> Unit,
 ) {
     private val context = binding.root.context
+    private val prefs = Prefs(context)
     private var citySearch: AlertDialog? = null
     private var cityPicker: AlertDialog? = null
+    private var weatherAppDialog: AlertDialog? = null
     private var calendarCheck: Job? = null
     private var calendarSources: AlertDialog? = null
     private var calendarDisplayDialog: AlertDialog? = null
 
     init {
         binding.weatherCityRow.setOnClickListener { showCitySearch() }
+        binding.weatherAppRow.setOnClickListener { chooseWeatherApp() }
         binding.weatherMinMax.setOnCheckedChangeListener { _, checked -> ExtrasStore.setMinMax(context, checked) }
         binding.calendarSourceRow.setOnClickListener { showCalendarSources() }
         (binding.calendarDisplay.parent as View).setOnClickListener { showCalendarDisplay() }
@@ -57,6 +62,8 @@ internal class TlauncherSettings(
         val city = ExtrasStore.city(context)
         binding.weatherCity.text = city?.label ?: context.getString(R.string.tl_off)
         binding.weatherMinMax.isChecked = ExtrasStore.minMax(context)
+        binding.weatherApp.text = prefs.weatherApp?.let { prefs.getAppRenameLabel(it.packageName).ifBlank { it.label } }
+            ?: context.getString(R.string.tl_weather_app_none)
         renderCalendarDisplay()
         val hasCalendarPermission = ExtrasStore.canReadCalendar(context)
         val calendarEnabled = ExtrasStore.calendar(context) && hasCalendarPermission
@@ -199,6 +206,23 @@ internal class TlauncherSettings(
         }
     }
 
+    private fun chooseWeatherApp() {
+        if (prefs.weatherApp == null) {
+            openWeatherAppPicker()
+            return
+        }
+        weatherAppDialog?.dismiss()
+        weatherAppDialog = AlertDialog.Builder(context)
+            .setTitle(R.string.tl_weather_app)
+            .setPositiveButton(R.string.tl_weather_app_choose) { _, _ -> openWeatherAppPicker() }
+            .setNeutralButton(R.string.tl_weather_app_none) { _, _ ->
+                prefs.weatherApp = null
+                render()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun showCitySearch() {
         val group = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -267,6 +291,7 @@ internal class TlauncherSettings(
         calendarCheck?.cancel()
         calendarSources?.dismiss()
         calendarDisplayDialog?.dismiss()
+        weatherAppDialog?.dismiss()
         cityPicker?.dismiss()
         citySearch?.dismiss()
     }

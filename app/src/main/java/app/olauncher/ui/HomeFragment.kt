@@ -87,6 +87,16 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
         else hideStatusBar()
+        val weatherApp = prefs.weatherApp
+        val openWeather = weatherApp?.let { target ->
+            View.OnClickListener { launchApp(target.label, target.packageName, target.activityClassName, target.user) }
+        }
+        with(binding.weatherSlot) {
+            tlWeatherCurrent.setOnClickListener(openWeather)
+            tlWeatherCurrent.isClickable = openWeather != null
+            tlWeatherDetails.setOnClickListener(openWeather)
+            tlWeatherDetails.isClickable = openWeather != null
+        }
         homeExtras?.start()
     }
 

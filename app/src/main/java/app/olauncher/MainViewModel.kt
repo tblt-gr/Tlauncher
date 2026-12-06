@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
+import app.olauncher.data.WeatherAppTarget
 import app.olauncher.helper.SingleLiveEvent
 import app.olauncher.helper.formattedTimeSpent
 import app.olauncher.helper.getAppsList
@@ -95,6 +96,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Constants.FLAG_SET_CLOCK_APP -> saveClockApp(appModel)
             Constants.FLAG_SET_CALENDAR_APP -> saveCalendarApp(appModel)
             Constants.FLAG_SET_SCREEN_TIME_APP -> saveScreenTimeApp(appModel)
+            Constants.FLAG_SET_WEATHER_APP -> if (appModel is AppModel.App) {
+                prefs.weatherApp = WeatherAppTarget(
+                    appModel.appLabel, appModel.appPackage, appModel.activityClassName, appModel.user.toString(),
+                )
+            }
         }
     }
 

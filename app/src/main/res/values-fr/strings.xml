@@ -145,7 +145,11 @@
     <string name="tl_storm">Orage</string>
     <string name="tl_unknown">Inconnu</string>
     <string name="tl_source">Données météo : Open-Meteo</string>
-    <string name="tl_cached">Météo en cache</string>
+    <string name="tl_weather_app">Application météo</string>
+    <string name="tl_weather_app_choose">Choisir une app</string>
+    <string name="tl_weather_app_none">Aucune</string>
+    <string name="tl_weather_refresh">Actualiser la météo</string>
+    <string name="tl_weather_refresh_error">Impossible d’actualiser la météo</string>
     <string name="tl_off">Désactivé</string>
     <string name="tl_on">Activé</string>
     <string name="tl_choose">Choisir une ville</string>

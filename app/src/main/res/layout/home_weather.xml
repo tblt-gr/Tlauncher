@@ -1,28 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:gravity="end"
-    android:orientation="vertical"
+    android:layoutDirection="ltr"
     android:visibility="gone">
 
-    <TextView
-        android:id="@+id/tlWeather"
-        style="@style/TextSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:drawablePadding="6dp"
-        android:gravity="center_vertical"
-        android:lines="1"
-        android:ellipsize="end" />
+    <TableRow
+        android:id="@+id/tlWeatherCurrent"
+        android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/tlWeatherDetails"
-        style="@style/TextSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="end"
-        android:maxLines="2"
-        android:ellipsize="end"
-        android:visibility="gone" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/tlWeather"
+            style="@style/TextSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingRight="6dp"
+            android:importantForAccessibility="no"
+            android:gravity="center_vertical"
+            android:lines="1"
+            android:ellipsize="end" />
+
+        <ImageView
+            android:id="@+id/tlWeatherIcon"
+            android:layout_width="19dp"
+            android:layout_height="19dp"
+            android:importantForAccessibility="no"
+            android:tint="?attr/primaryColor" />
+    </TableRow>
+
+    <TableRow
+        android:id="@+id/tlWeatherSecondary"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tlWeatherDetails"
+            style="@style/TextSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingRight="6dp"
+            android:gravity="end|center_vertical"
+            android:lines="1"
+            android:ellipsize="end"
+            android:visibility="invisible" />
+
+        <ImageButton
+            android:id="@+id/tlWeatherRefresh"
+            android:layout_width="19dp"
+            android:layout_height="24dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tl_weather_refresh"
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_weather_refresh"
+            android:tint="?attr/primaryColor"
+            android:visibility="invisible" />
+    </TableRow>
+</TableLayout>

@@ -6,6 +6,13 @@ import android.view.Gravity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 
+internal data class WeatherAppTarget(
+    val label: String,
+    val packageName: String,
+    val activityClassName: String?,
+    val user: String,
+)
+
 class Prefs(context: Context) {
     internal companion object {
         const val FILE_NAME = "app.olauncher"
@@ -432,6 +439,23 @@ class Prefs(context: Context) {
         get() = prefs.getString(CALENDAR_APP_CLASS_NAME, "").toString()
         set(value) = prefs.edit { putString(CALENDAR_APP_CLASS_NAME, value).apply() }
 
+    internal var weatherApp: WeatherAppTarget?
+        get() {
+            val packageName = prefs.getString("WEATHER_APP_PACKAGE", null) ?: return null
+            return WeatherAppTarget(
+                prefs.getString("WEATHER_APP_LABEL", packageName) ?: packageName,
+                packageName,
+                prefs.getString("WEATHER_APP_CLASS", null),
+                prefs.getString("WEATHER_APP_USER", "").orEmpty(),
+            )
+        }
+        set(value) = prefs.edit {
+            putString("WEATHER_APP_PACKAGE", value?.packageName)
+            putString("WEATHER_APP_LABEL", value?.label)
+            putString("WEATHER_APP_CLASS", value?.activityClassName)
+            putString("WEATHER_APP_USER", value?.user)
+        }
+
     var screenTimeAppPackage: String
         get() = prefs.getString(SCREEN_TIME_APP_PACKAGE, "").toString()
         set(value) = prefs.edit { putString(SCREEN_TIME_APP_PACKAGE, value).apply() }
@@ -654,6 +678,9 @@ class Prefs(context: Context) {
         if (clockAppPackage == packageName) clockAppClassName = activityClassName
         if (calendarAppPackage == packageName) calendarAppClassName = activityClassName
         if (screenTimeAppPackage == packageName) screenTimeAppClassName = activityClassName
+        weatherApp?.takeIf { it.packageName == packageName }?.let {
+            weatherApp = it.copy(activityClassName = activityClassName)
+        }
         if (appPackageSwipeLeft == packageName) appActivityClassNameSwipeLeft = activityClassName
         if (appPackageSwipeRight == packageName) appActivityClassNameRight = activityClassName
     }

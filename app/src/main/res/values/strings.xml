@@ -174,7 +174,11 @@
     <string name="tl_storm">Thunderstorm</string>
     <string name="tl_unknown">Unknown</string>
     <string name="tl_source">Weather data: Open-Meteo</string>
-    <string name="tl_cached">Cached weather</string>
+    <string name="tl_weather_app">Weather app</string>
+    <string name="tl_weather_app_choose">Choose an app</string>
+    <string name="tl_weather_app_none">None</string>
+    <string name="tl_weather_refresh">Refresh weather</string>
+    <string name="tl_weather_refresh_error">Unable to refresh weather</string>
     <string name="tl_off">Off</string>
     <string name="tl_on">On</string>
     <string name="tl_choose">Choose a location</string>

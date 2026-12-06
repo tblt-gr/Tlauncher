@@ -147,6 +147,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             binding,
             requestCalendarPermission = { requestCalendarPermission.launch(Manifest.permission.READ_CALENDAR) },
             openCalendarFile = { launchDocument(openCalendarFile, arrayOf("*/*")) },
+            openWeatherAppPicker = { showAppListIfEnabled(Constants.FLAG_SET_WEATHER_APP) },
         )
         populateKeyboardText()
         populateScreenTimeOnOff()
